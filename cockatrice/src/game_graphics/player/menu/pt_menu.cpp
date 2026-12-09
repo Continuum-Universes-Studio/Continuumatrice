@@ -48,7 +48,7 @@ PtMenu::PtMenu(PlayerGraphicsItem *player, QWidget *parent) : QMenu(tr("Combat s
     aDamage = new QAction(this);
     connect(aDamage, &QAction::triggered, this, [this, player, playerActions] {
         bool accepted = false;
-        const int damage = QInputDialog::getInt(this, tr("Deal damage"), tr("Damage to subtract from HP:"),
+        const int damage = QInputDialog::getInt(this, tr("Deal damage"), tr("Damage to subtract from Health:"),
                                                  1, 1, 9999, 1, &accepted);
         if (accepted) {
             playerActions->actDamage(player->getGameScene()->selectedCardStates(), damage);
@@ -77,13 +77,13 @@ void PtMenu::retranslateUi()
 {
     aIncP->setText(tr("&Increase attack"));
     aDecP->setText(tr("&Decrease attack"));
-    aIncT->setText(tr("I&ncrease armor"));
-    aDecT->setText(tr("D&ecrease armor"));
-    aIncPT->setText(tr("&Heal 1 HP"));
+    aIncT->setText(tr("I&ncrease armour"));
+    aDecT->setText(tr("D&ecrease armour"));
+    aIncPT->setText(tr("&Heal 1 Health"));
     aDecPT->setText(tr("&Deal 1 damage"));
     aDamage->setText(tr("Deal damage..."));
-    aSetPT->setText(tr("Set attack / armor / HP..."));
-    aResetPT->setText(tr("Reset attack / armor / HP"));
+    aSetPT->setText(tr("Set attack / armour / health..."));
+    aResetPT->setText(tr("Reset attack / armour / health"));
 }
 
 void PtMenu::setShortcutsActive()

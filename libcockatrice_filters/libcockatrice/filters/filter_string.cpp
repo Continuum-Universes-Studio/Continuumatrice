@@ -3,6 +3,7 @@
 #include "libcockatrice/card/card_info.h"
 #include "libcockatrice/card/card_localization.h"
 #include "libcockatrice/card/database/card_database.h"
+#include "libcockatrice/card/game_specific_terms.h"
 #include "libcockatrice/card/printing/printing_info.h"
 #include "libcockatrice/card/set/card_set.h"
 #include "libcockatrice/card/set/card_set_list.h"
@@ -42,7 +43,7 @@ ComplexQueryPart <- SomewhatComplexQueryPart ws "OR" ws ComplexQueryPart / Somew
 
 SomewhatComplexQueryPart <- [(] QueryPartList [)] / QueryPart
 
-QueryPart <- NotQuery / SetQuery / RarityQuery / CMCQuery / FormatQuery / AttackQuery / ArmorQuery / HPQuery / PowerQuery / ToughnessQuery / ColorQuery / TypeQuery / OracleQuery / FieldQuery / GenericQuery
+QueryPart <- NotQuery / SetQuery / RarityQuery / CMCQuery / FormatQuery / AttackQuery / ArmorQuery / HPQuery / PowerQuery / ToughnessQuery / ColorQuery / TypeQuery / FactionQuery / KeywordQuery / OracleQuery / FieldQuery / GenericQuery
 
 NotQuery <- ('NOT' ws/'-') SomewhatComplexQueryPart
 SetQuery <- ('e'/'set') ws? SetQueryValue
@@ -66,6 +67,8 @@ Legality <- [Ll] 'egal'? / [Bb] 'anned'? / [Rr] 'estricted'
 
 
 TypeQuery <- [tT] 'ype'? ws? [:] ws? StringValue
+FactionQuery <- [fF] 'action' ws? [:] ws? MatcherString
+KeywordQuery <- [kK] 'eyword' 's'? ws? [:] ws? MatcherString
 
 Color <- < [Ww] 'hite'? / [Uu] / [Bb] 'lack'? / [Rr] 'ed'? / [Gg] 'reen'?  / [Bb] 'lue'? >
 ColorEx <- Color / [mc]
@@ -161,6 +164,19 @@ static void setupParserRules()
     search["TypeQuery"] = [](const peg::SemanticValues &sv) -> Filter {
         const auto matcher = std::any_cast<StringMatcher>(sv[0]);
         return [=](const CardData &x) -> bool { return matcher(x->getCardType()); };
+    };
+    search["FactionQuery"] = [](const peg::SemanticValues &sv) -> Filter {
+        const auto matcher = std::any_cast<StringMatcher>(sv[0]);
+        return [=](const CardData &x) -> bool { return matcher(x->getProperty(ContinuumCardProperties::Faction)); };
+    };
+    search["KeywordQuery"] = [](const peg::SemanticValues &sv) -> Filter {
+        const auto matcher = std::any_cast<StringMatcher>(sv[0]);
+        return [=](const CardData &x) -> bool {
+            const QStringList keywords = x->getProperty(ContinuumCardProperties::Keywords).split(',');
+            return std::any_of(keywords.cbegin(), keywords.cend(), [&matcher](const QString &keyword) {
+                return matcher(keyword.trimmed());
+            });
+        };
     };
     search["SetQueryValue"] = [](const peg::SemanticValues &sv) -> Filter {
         if (sv.choice() == 0) {

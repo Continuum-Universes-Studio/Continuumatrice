@@ -15,7 +15,7 @@ This document defines the boundary between authored static card metadata and the
 | `sets[].releasedate` | `<sets><set><releasedate>` | Optional set property | Omit when absent. |
 | `cards[].name` | `<card><name>` | `CardInfo::getName()` | Required display name; duplicate names are rejected because the current database groups printings under one card name. |
 | `cards[].text` | `<card><text>` | Card rules/flavor text | Optional authored text; no rules are evaluated by the catalogue. |
-| `cards[].properties.type` | `<card><prop><type>` | `CardInfo::getCardType()` and existing type filters | Preserved text. The exporter does not impose a closed enum. |
+| `cards[].properties.type` | `<card><prop><type>` | `CardInfo::getCardType()`, type filters, and the main-type catalogue facet when no legacy `maintype` is present | Preserved text. The exporter does not impose a closed enum or infer subtypes. |
 | `cards[].properties.identity` | `<card><prop><identity>` | `CardInfo::getIdentity()`; legacy fallback to `alias` | A card alias/display identity, not Essence identity and not a new unique-ID system. |
 | `cards[].properties.attack` | `<card><prop><attack>` | `CardInfo::getAttack()` and attack column/filter | Canonical static card stat. Legacy readers may fall back to `strength`, then the first component of `pt`. |
 | `cards[].properties.armour` | `<card><prop><armour>` | `CardInfo::getArmour()` and armour column/filter | Canonical static card stat. Legacy readers may fall back to `armor`, then the middle component of a three-part `pt`. |

@@ -7,13 +7,15 @@ The card database keeps the existing free-text search and supports Continuum car
 | Search | Finds |
 |---|---|
 | `Dragorian` | Cards whose names contain “Dragorian”. |
-| `type:Character` | Cards whose card type contains “Character”. |
+| `type:Character` | Cards whose authored card type contains “Character”. |
 | `set:CUX` | Cards with a printing in set `CUX`. `e:CUX` is also accepted. |
 | `r:fixture` | Cards with a printing whose authored rarity is `fixture`. Rarity values are preserved as authored. |
 | `faction:"Imperial Coalition"` | Cards whose scalar `faction` property contains “Imperial Coalition”. |
 | `keyword:Flight` | Cards whose exported keyword list contains a keyword name matching “Flight”. `keywords:` is also accepted. |
 | `type:Character AND faction:"Imperial Coalition"` | Character cards matching that faction. |
 | `attack>=5 armour>=2 health>=8` | Cards meeting all three numeric stat conditions. `atk`, `armor`, and `hp` remain accepted aliases. |
+
+Continuumatrice type values are retained as authored free-form text. The catalogue's main-type facet uses the explicit legacy `maintype` value when present and otherwise uses the authored `type` value as its label; it does not split the value into a type/subtype hierarchy.
 
 Select Essence symbols with the **Essence** picker next to the search box. Its mode controls whether selected symbols are included, excluded, or matched exactly. The “Essence identity” mode reads the native `essence` property; older Cockatrice data can still fall back to `coloridentity`.
 

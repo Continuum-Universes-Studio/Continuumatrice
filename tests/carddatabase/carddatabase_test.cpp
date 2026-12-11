@@ -151,6 +151,17 @@ TEST(CardInfoTest, ContinuumIdentityAndStatsHaveNativeAndLegacyPropertyAccess)
     EXPECT_EQ(partial->getCombatStats(), "3/0/?");
 }
 
+TEST(CardInfoTest, ContinuumCardTypeIsAvailableToMainTypeCatalogueFacet)
+{
+    auto card = CardInfo::newInstance("Continuum Type Card");
+    card->setCardType("Cheat Code");
+
+    EXPECT_EQ(card->getMainCardType(), QStringLiteral("Cheat Code"));
+
+    card->setProperty(Mtg::MainCardType, QStringLiteral("Legacy Main Type"));
+    EXPECT_EQ(card->getMainCardType(), QStringLiteral("Legacy Main Type"));
+}
+
 TEST(CardDatabaseTest, LazyPropertiesHashStreamsBlobAccessors)
 {
     QHash<QString, QString> props;

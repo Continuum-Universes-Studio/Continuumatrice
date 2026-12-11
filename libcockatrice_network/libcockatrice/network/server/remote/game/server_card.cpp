@@ -21,7 +21,6 @@
 
 #include "game/server_abstract_player.h"
 #include "libcockatrice/protocol/pb/card_attributes.pb.h"
-#include "libcockatrice/card/combat_stats.h"
 #include "libcockatrice/protocol/pb/serverinfo_cardcounter.pb.h"
 #include "libcockatrice/utility/card_ref.h"
 #include "server_cardzone.h"
@@ -66,6 +65,7 @@ void Server_Card::resetState(bool keepAnnotations)
     setTapped(false);
     setAttacking(false);
     setPT(QString());
+    damage = 0;
     if (!keepAnnotations) {
         setAnnotation(QString());
     }
@@ -108,23 +108,20 @@ QString Server_Card::setAttribute(CardAttribute attribute, const QString &avalue
             }
             return getPT();
         case AttrDamage: {
-            const qsizetype separator = avalue.indexOf(QLatin1Char('|'));
-            const QString amountText = separator < 0 ? avalue : avalue.left(separator);
             bool amountOk = false;
-            const int amount = amountText.toInt(&amountOk);
-            bool statsOk = false;
-            const QString baseline = separator < 0 ? QString() : avalue.mid(separator + 1);
-            const QString currentStats = getPT().isEmpty() ? baseline : getPT();
-            const QString damaged = CombatStats::damaged(currentStats, amount, &statsOk);
-            if (!amountOk || amount == 0 || !statsOk) {
+            const int amount = avalue.toInt(&amountOk);
+            if (!amountOk || amount == 0) {
                 return QString();
             }
-            setPT(damaged);
-            if (event) {
-                event->set_attribute(AttrPT);
-                event->set_attr_value(getPT().toStdString());
+            const int updatedDamage = qBound<qint64>(0, static_cast<qint64>(damage) + amount, MAX_COUNTER_VALUE);
+            if (updatedDamage == damage) {
+                return QString();
             }
-            return getPT();
+            damage = updatedDamage;
+            if (event) {
+                event->set_attr_value(QString::number(amount).toStdString());
+            }
+            return QString::number(damage);
         }
         case AttrAnnotation:
             setAnnotation(avalue);
@@ -219,6 +216,9 @@ void Server_Card::getInfo(ServerInfo_Card *info)
     }
     if (!ptString.isEmpty()) {
         info->set_pt(ptString.toStdString());
+    }
+    if (damage > 0) {
+        info->set_damage(damage);
     }
     if (!annotation.isEmpty()) {
         info->set_annotation(annotation.toStdString());

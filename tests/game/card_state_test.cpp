@@ -132,3 +132,17 @@ TEST(CardStateTest, HpTurnsRedAfterDamageAndClearsAfterHealing)
     card.resetState(false);
     EXPECT_FALSE(card.getHpDamaged());
 }
+
+TEST(CardStateTest, ExplicitDamagePersistsWhenHealthChanges)
+{
+    CardState card(nullptr, nullptr, cardRefFor(QStringLiteral("Character")), 1);
+    card.setPT(QStringLiteral("8/2/8"));
+    card.setDamage(3);
+    card.setPT(QStringLiteral("8/2/12"));
+
+    EXPECT_EQ(card.getDamage(), 3);
+    EXPECT_EQ(card.getPT(), QStringLiteral("8/2/12"));
+
+    card.resetState(false);
+    EXPECT_EQ(card.getDamage(), 0);
+}

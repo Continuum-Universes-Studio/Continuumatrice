@@ -41,7 +41,7 @@ TEST(PlayerActionsTest, PlayCreatureSendsMoveToTable)
     EXPECT_FALSE(card.tapped());
 }
 
-TEST(PlayerActionsTest, DamageSubtractsCurrentHpWithoutChangingAttackOrArmor)
+TEST(PlayerActionsTest, DamageCommandSendsIndependentDamageDelta)
 {
     GameHarness harness;
     CardState *card = harness.addCardToZone(ZoneNames::TABLE, QStringLiteral("Cat"), 7);
@@ -54,17 +54,17 @@ TEST(PlayerActionsTest, DamageSubtractsCurrentHpWithoutChangingAttackOrArmor)
     EXPECT_EQ(command.card_id(), 7);
     EXPECT_EQ(command.target_player_id(), 1);
     EXPECT_EQ(command.attribute(), AttrDamage);
-    EXPECT_EQ(command.attr_value(), "3|4/2/8");
+    EXPECT_EQ(command.attr_value(), "3");
 
     card->setPT(QStringLiteral("4/2/2"));
     harness.player()->getPlayerActions()->actDamage({card}, 9);
     const auto lethal = harness.lastCommand().game_command(0).GetExtension(Command_SetCardAttr::ext);
-    EXPECT_EQ(lethal.attr_value(), "9|4/2/2");
+    EXPECT_EQ(lethal.attr_value(), "9");
 
     card->setPT(QStringLiteral("X/2/6"));
     harness.player()->getPlayerActions()->actDamage({card}, 2);
     const auto variableAttack = harness.lastCommand().game_command(0).GetExtension(Command_SetCardAttr::ext);
-    EXPECT_EQ(variableAttack.attr_value(), "2|X/2/6");
+    EXPECT_EQ(variableAttack.attr_value(), "2");
 
     card->setPT(QStringLiteral("X/2/4"));
     harness.player()->getPlayerActions()->actIncT({card});
@@ -75,7 +75,7 @@ TEST(PlayerActionsTest, DamageSubtractsCurrentHpWithoutChangingAttackOrArmor)
     card->setPT(QString());
     harness.player()->getPlayerActions()->actDamage({card}, 1);
     const auto missingLiveStats = harness.lastCommand().game_command(0).GetExtension(Command_SetCardAttr::ext);
-    EXPECT_EQ(missingLiveStats.attr_value(), "1|3/0/3");
+    EXPECT_EQ(missingLiveStats.attr_value(), "1");
 }
 
 TEST(PlayerActionsTest, PlayInstantSendsMoveToStack)

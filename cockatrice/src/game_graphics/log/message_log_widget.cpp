@@ -804,6 +804,26 @@ void MessageLogWidget::logSetTapped(PlayerLogic *player, CardState *card, bool t
     }
 }
 
+void MessageLogWidget::logSetAttacking(PlayerLogic *player, CardState *card, bool attacking)
+{
+    if (currentContext == MessageContext_MoveCard) {
+        return;
+    }
+
+    const QString playerName = sanitizeHtml(player->getPlayerInfo()->getName());
+    if (!card) {
+        appendHtmlServerMessage((attacking ? tr("%1 marks all their permanents as attacking.")
+                                           : tr("%1 clears the attacking state on all their permanents."))
+                                    .arg(playerName));
+        return;
+    }
+
+    appendHtmlServerMessage((attacking ? tr("%1 declares %2 as an attacker.")
+                                       : tr("%1 removes %2 from attacking."))
+                                .arg(playerName)
+                                .arg(cardLink(card->getName())));
+}
+
 void MessageLogWidget::logShuffle(PlayerLogic *player, CardZoneLogic *zone, int start, int end)
 {
     if (currentContext == MessageContext_Mulligan) {
@@ -914,6 +934,7 @@ void MessageLogWidget::connectToPlayerEventHandler(PlayerEventHandler *playerEve
     connect(playerEventHandler, &PlayerEventHandler::logSetCounter, this, &MessageLogWidget::logSetCounter);
     connect(playerEventHandler, &PlayerEventHandler::logSetCardCounter, this, &MessageLogWidget::logSetCardCounter);
     connect(playerEventHandler, &PlayerEventHandler::logSetTapped, this, &MessageLogWidget::logSetTapped);
+    connect(playerEventHandler, &PlayerEventHandler::logSetAttacking, this, &MessageLogWidget::logSetAttacking);
     connect(playerEventHandler, &PlayerEventHandler::logSetDoesntUntap, this, &MessageLogWidget::logSetDoesntUntap);
     connect(playerEventHandler, &PlayerEventHandler::logSetPT, this, &MessageLogWidget::logSetPT);
     connect(playerEventHandler, &PlayerEventHandler::logSetAnnotation, this, &MessageLogWidget::logSetAnnotation);

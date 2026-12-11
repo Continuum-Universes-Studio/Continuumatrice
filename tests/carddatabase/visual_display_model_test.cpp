@@ -12,6 +12,7 @@
 #include "libcockatrice/card/printing/exact_card.h"
 #include "libcockatrice/card/printing/printing_info.h"
 #include "libcockatrice/card/set/card_set.h"
+#include "libcockatrice/filters/filter_tree.h"
 #include "libcockatrice/interfaces/noop_card_preference_provider.h"
 #include "libcockatrice/interfaces/noop_card_set_priority_controller.h"
 #include "test_card_database_path_provider.h"
@@ -174,6 +175,31 @@ TEST_F(CardDatabaseVisualDisplayModelTest, RebuildsByItselfWhenTheProxyGainsARow
     waitForRebuild();
 
     EXPECT_EQ(rowsBefore + 1, visualModel->rowCount());
+}
+
+TEST_F(CardDatabaseVisualDisplayModelTest, ClearingToolbarFiltersPreservesKeywordSearch)
+{
+    db->addCard(CardInfo::newInstance("Coalition Flyer", "", false,
+                                      {{"type", "Character"}, {"keywords", "Flight"}}, {}, {}, {}, {}));
+    db->addCard(CardInfo::newInstance("Frontline Flyer", "", false,
+                                      {{"type", "Unit"}, {"keywords", "Flight"}}, {}, {}, {}, {}));
+    db->addCard(CardInfo::newInstance("Coalition Warden", "", false,
+                                      {{"type", "Character"}, {"keywords", "Ward"}}, {}, {}, {}, {}));
+
+    FilterTree filterTree;
+    displayModel->setFilterTree(&filterTree);
+    displayModel->setStringFilter("keyword:Flight");
+    waitForRebuild();
+    ASSERT_EQ(displayModel->rowCount(), 2);
+
+    filterTree.termNode(CardFilter::AttrType, CardFilter::TypeAnd, "Character");
+    waitForRebuild();
+    ASSERT_EQ(displayModel->rowCount(), 1);
+
+    displayModel->clearFilterAll();
+    waitForRebuild();
+
+    EXPECT_EQ(displayModel->rowCount(), 2);
 }
 
 TEST_F(CardDatabaseVisualDisplayModelTest, ReportsTheCardNameForDisplayAndAccessibleText)

@@ -13,7 +13,7 @@ TEST(EssenceTypesTest, HasExactlySixteenCanonicalSymbols)
     EXPECT_TRUE(Essence::isSymbol(QChar('N'))); // N is colorless.
     EXPECT_TRUE(Essence::isSymbol(QChar('J'))); // J is Jasper, between C and B.
     EXPECT_TRUE(Essence::isSymbol(QChar('D')));
-    EXPECT_TRUE(Essence::isSymbol(QChar('P'))); // Legacy P aliases to D.
+    EXPECT_FALSE(Essence::isSymbol(QChar('P'))); // P is a legacy alias, not a canonical symbol.
     EXPECT_FALSE(Essence::isSymbol(QChar('W'))); // MTG white is not Essence.
     EXPECT_FALSE(Essence::isSymbol(QChar('U'))); // MTG blue is not Essence.
 }

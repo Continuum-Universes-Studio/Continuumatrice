@@ -44,7 +44,7 @@ The canonical Essence code is **D**. **P is accepted only as a legacy alias** an
 
 ## Fixture coverage
 
-`tools/continuum-card-export/examples/continuum-sample.json` is test data, not canon. Its `Fixture …` cards exercise several documented card-type categories, two sets, a card with multiple printings, Essence values/costs, one local art file, and printings with no art. The fixture intentionally contains no faction or keyword taxonomy and defines no abilities or deck rules.
+`tools/continuum-card-export/examples/continuum-sample.json` is test data, not canon. Its `Fixture …` cards exercise several documented card-type categories, two sets, a card with multiple printings, Essence values/costs, keyword metadata, one local art file, and printings with no art. The fixture defines no faction taxonomy, abilities, or deck rules.
 
 ## Open authoring decisions
 

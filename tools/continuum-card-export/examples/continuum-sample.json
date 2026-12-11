@@ -23,7 +23,8 @@
         "armour": "2",
         "health": "5",
         "essencecost": "{2}{M}{D}",
-        "essence": "MD"
+        "essence": "MD",
+        "keywords": "Flight, Shielding"
       },
       "tablerow": 0,
       "printings": [

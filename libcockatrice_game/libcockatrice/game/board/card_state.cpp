@@ -203,7 +203,8 @@ void CardState::setPT(const QString &_pt)
 
 void CardState::setDamage(int _damage)
 {
-    _damage = static_cast<int>(qBound<qint64>(0, _damage, MAX_COUNTER_VALUE));
+    _damage = static_cast<int>(
+        qBound<qint64>(qint64{0}, static_cast<qint64>(_damage), qint64{MAX_COUNTER_VALUE}));
     if (damage == _damage) {
         return;
     }

@@ -32,6 +32,7 @@
 #include <libcockatrice/protocol/pb/command_set_card_attr.pb.h>
 #include <libcockatrice/protocol/pb/context_move_card.pb.h>
 #include <libcockatrice/protocol/pb/context_undo_draw.pb.h>
+#include <libcockatrice/utility/counter_limits.h>
 #include <libcockatrice/protocol/pb/event_attach_card.pb.h>
 #include <libcockatrice/protocol/pb/event_change_zone_properties.pb.h>
 #include <libcockatrice/protocol/pb/event_create_arrow.pb.h>
@@ -273,7 +274,15 @@ void PlayerEventHandler::setCardAttrHelper(const GameEventContext &context,
             break;
         }
         case AttrDamage:
-            // Damage commands become AttrPT events on the server.
+            {
+                bool damageOk = false;
+                const int delta = avalue.toInt(&damageOk);
+                if (damageOk) {
+                    card->setDamage(static_cast<int>(qBound<qint64>(0,
+                                                                    static_cast<qint64>(card->getDamage()) + delta,
+                                                                    MAX_COUNTER_VALUE)));
+                }
+            }
             break;
     }
 }

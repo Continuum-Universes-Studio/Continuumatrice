@@ -53,4 +53,7 @@ message ServerInfo_Card {
 
     // unique id of this kind of card, extends the name to specify a specific printing of a card
     optional string provider_id = 17;
+
+    // accumulated damage marked on this card in the current match
+    optional uint32 damage = 18;
 }

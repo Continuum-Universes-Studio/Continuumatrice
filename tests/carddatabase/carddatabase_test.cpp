@@ -105,6 +105,11 @@ TEST(CardInfoTest, ContinuumIdentityAndStatsHaveNativeAndLegacyPropertyAccess)
     EXPECT_EQ(native->getCombatStats(), "10/3/12");
     EXPECT_EQ(native->getPowTough(), "10/12"); // Legacy accessor remains useful.
 
+    auto conflictingHealth = CardInfo::newInstance("Canonical Health Wins");
+    conflictingHealth->setProperty("health", "12");
+    conflictingHealth->setProperty("hp", "4");
+    EXPECT_EQ(conflictingHealth->getHealth(), "12");
+
     auto legacyMse = CardInfo::newInstance("Legacy Continuum Card");
     legacyMse->setProperty("alias", "The Guardian");
     legacyMse->setProperty("strength", "9");
@@ -234,7 +239,7 @@ TEST(CardInfoTest, ClearDirectRelationsDropsRawPointers)
     delete toMe;
 }
 
-TEST(CardDatabaseTest, Xml4LocalizedDataRoundTrip)
+TEST(CardDatabaseTest, Xml4LocalizedDataAndEssenceMigrationRoundTrip)
 {
     NoopCardSetPriorityController controller;
     CardSetPtr set =
@@ -253,6 +258,7 @@ TEST(CardDatabaseTest, Xml4LocalizedDataRoundTrip)
     card->setLocalizedText("de", "Blitzschlag fügt 3 Schadenspunkte zu.");
     card->setProperty("format-standard", "legal");
     card->setProperty("colors", "R");
+    card->setProperty("essence", "PMS");
 
     SetNameMap sets;
     sets.insert("TST", set);
@@ -278,7 +284,9 @@ TEST(CardDatabaseTest, Xml4LocalizedDataRoundTrip)
     ASSERT_EQ(loaded->getLocalizedText("fr"), "Deal 3 damage.");
     ASSERT_EQ(loaded->getProperty("format-standard"), "legal");
     ASSERT_TRUE(loaded->hasProperty("colors"));
-    ASSERT_EQ(loaded->getProperties().size(), 2);
+    ASSERT_EQ(loaded->getProperty("essence"), "MSD");
+    ASSERT_EQ(loaded->getEssenceTypes(), "MSD");
+    ASSERT_EQ(loaded->getProperties().size(), 3);
 
     const QList<PrintingInfo> printings = loaded->getSets().value("TST");
     ASSERT_FALSE(printings.isEmpty());

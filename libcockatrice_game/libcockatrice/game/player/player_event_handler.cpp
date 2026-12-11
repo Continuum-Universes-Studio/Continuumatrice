@@ -201,6 +201,8 @@ void PlayerEventHandler::eventSetCardAttr(const Event_SetCardAttr &event,
         }
         if (event.attribute() == AttrTapped) {
             emit logSetTapped(player, nullptr, event.attr_value() == "1");
+        } else if (event.attribute() == AttrAttacking && !context.HasExtension(Context_MoveCard::ext)) {
+            emit logSetAttacking(player, nullptr, event.attr_value() == "1");
         }
     } else {
         CardState *card = zone->getCard(event.card_id());
@@ -237,7 +239,13 @@ void PlayerEventHandler::setCardAttrHelper(const GameEventContext &context,
             break;
         }
         case AttrAttacking: {
-            card->setAttacking(avalue == "1");
+            const bool attacking = avalue == "1";
+            if (card->getAttacking() != attacking) {
+                if (!allCards && !moveCardContext) {
+                    emit logSetAttacking(player, card, attacking);
+                }
+                card->setAttacking(attacking);
+            }
             break;
         }
         case AttrFaceDown: {

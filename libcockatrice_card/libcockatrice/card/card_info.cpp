@@ -345,7 +345,14 @@ QString CardInfo::getLoyalty() const
 }
 QString CardInfo::getMainCardType() const
 {
-    return getProperty(Mtg::MainCardType);
+    if (hasProperty(Mtg::MainCardType)) {
+        return getProperty(Mtg::MainCardType);
+    }
+
+    // Continuumatrice XML v4 stores the authored type as free-form metadata
+    // and does not require Cockatrice's legacy maintype field. Use that value
+    // as the catalogue facet label when no explicit legacy value is present.
+    return getCardType();
 }
 QString CardInfo::getManaCost() const
 {

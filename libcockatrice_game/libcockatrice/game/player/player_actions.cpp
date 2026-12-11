@@ -1458,20 +1458,12 @@ void PlayerActions::actDamage(QList<CardState *> selectedCards, int amount)
         if (card->getFaceDown()) {
             continue;
         }
-        const QString currentStats = card->getPT().isEmpty() ? card->getCardInfo().getCombatStats() : card->getPT();
-        bool valid = false;
-        CombatStats::damaged(currentStats, amount, &valid);
-        if (!valid) {
-            continue;
-        }
         auto *cmd = new Command_SetCardAttr;
         cmd->set_zone(card->getZone()->getName().toStdString());
         cmd->set_card_id(card->getId());
         cmd->set_target_player_id(card->getZone()->getPlayer()->getPlayerInfo()->getId());
         cmd->set_attribute(AttrDamage);
-        // A card dragged onto the table may have printed stats only on the client.
-        // The server uses this baseline only if its live stat field is still empty.
-        cmd->set_attr_value((QString::number(amount) + QLatin1Char('|') + currentStats).toStdString());
+        cmd->set_attr_value(QString::number(amount).toStdString());
         commands.append(cmd);
     }
     if (!commands.isEmpty()) {

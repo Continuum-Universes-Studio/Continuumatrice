@@ -241,8 +241,10 @@ signals:
                      CardState *card,
                      CardZoneLogic *startZone,
                      int oldX,
+                     int oldY,
                      CardZoneLogic *targetZone,
-                     int newX);
+                     int newX,
+                     int newY);
     void logFlipCard(PlayerLogic *player, QString cardName, bool faceDown);
     void logDestroyCard(PlayerLogic *player, QString cardName);
     void logAttachCard(PlayerLogic *player, QString cardName, PlayerLogic *targetPlayer, QString targetCardName);

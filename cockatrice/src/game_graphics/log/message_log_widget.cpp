@@ -310,6 +310,18 @@ void MessageLogWidget::logMoveCard(PlayerLogic *player,
     QString startZoneName = startZone->getName();
     QString targetZoneName = targetZone->getName();
     bool ownerChanged = startZone->getPlayer() != targetZone->getPlayer();
+    const auto sectionName = [this](int row) {
+        switch (row) {
+            case 0:
+                return tr("Front");
+            case 1:
+                return tr("Support");
+            case 2:
+                return tr("Command");
+            default:
+                return QString();
+        }
+    };
 
     // Front, Support, and Command are logical rows inside the same Table zone.
     // Log a cross-section move, but keep ordinary repositioning within one row quiet.
@@ -317,19 +329,6 @@ void MessageLogWidget::logMoveCard(PlayerLogic *player,
         if (oldY == newY || oldY < 0 || oldY > 2 || newY < 0 || newY > 2) {
             return;
         }
-
-        const auto sectionName = [](int row) {
-            switch (row) {
-                case 0:
-                    return tr("Front");
-                case 1:
-                    return tr("Support");
-                case 2:
-                    return tr("Command");
-                default:
-                    return QString();
-            }
-        };
 
         const QString cardStr = card->getFaceDown() || card->getName().isEmpty()
                                     ? tr("a card")
@@ -375,7 +374,14 @@ void MessageLogWidget::logMoveCard(PlayerLogic *player,
     std::optional<QString> fourthArg;
     if (targetZoneName == ZoneNames::TABLE) {
         soundEngine->playSound("play_card");
-        if (card->getFaceDown()) {
+        if (newY >= 0 && newY <= 2) {
+            fourthArg = sectionName(newY);
+            if (card->getFaceDown()) {
+                finalStr = tr("%1 puts %2 face down into the %4 section of the battlefield%3.");
+            } else {
+                finalStr = tr("%1 puts %2 into the %4 section of the battlefield%3.");
+            }
+        } else if (card->getFaceDown()) {
             finalStr = tr("%1 puts %2 into play%3 face down.");
         } else {
             finalStr = tr("%1 puts %2 into play%3.");

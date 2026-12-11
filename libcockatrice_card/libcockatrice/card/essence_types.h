@@ -62,7 +62,10 @@ inline QStringList parseCost(const QString &cost)
 {
     static const QRegularExpression regex(QStringLiteral(R"(\{([^}]+)\}|(\d+)|([MSOGEAQCJBRLVTDPN]))"));
     QStringList result;
-    auto matches = regex.globalMatch(cost);
+    // Costs may still arrive from legacy card data using P. Normalize that
+    // alias before parsing so both braced and bare forms become canonical D.
+    const QString normalizedCost = normalizeCostSymbols(cost);
+    auto matches = regex.globalMatch(normalizedCost);
     while (matches.hasNext()) {
         const auto match = matches.next();
         if (!match.captured(1).isEmpty()) {

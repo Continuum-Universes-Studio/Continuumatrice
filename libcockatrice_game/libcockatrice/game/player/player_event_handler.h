@@ -249,6 +249,7 @@ signals:
     void logUnattachCard(PlayerLogic *player, QString cardName);
     void logSetCardCounter(PlayerLogic *player, QString cardName, int counterId, int value, int oldValue);
     void logSetTapped(PlayerLogic *player, CardState *card, bool tapped);
+    void logSetAttacking(PlayerLogic *player, CardState *card, bool attacking);
     void logSetCounter(PlayerLogic *player, QString counterName, int value, int oldValue);
     void logSetDoesntUntap(PlayerLogic *player, CardState *card, bool doesntUntap);
     void logSetPT(PlayerLogic *player, CardState *card, QString newPT);

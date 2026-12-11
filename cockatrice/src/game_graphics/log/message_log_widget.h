@@ -108,6 +108,7 @@ public slots:
     void logSetPT(PlayerLogic *player, CardState *card, QString newPT);
     void logSetSideboardLock(PlayerLogic *player, bool locked);
     void logSetTapped(PlayerLogic *player, CardState *card, bool tapped);
+    void logSetAttacking(PlayerLogic *player, CardState *card, bool attacking);
     void logShuffle(PlayerLogic *player, CardZoneLogic *zone, int start, int end);
     void logSpectatorSay(const ServerInfo_User &spectator, QString message);
     void logUnattachCard(PlayerLogic *player, QString cardName);

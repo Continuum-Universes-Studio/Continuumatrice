@@ -113,7 +113,8 @@ QString Server_Card::setAttribute(CardAttribute attribute, const QString &avalue
             if (!amountOk || amount == 0) {
                 return QString();
             }
-            const int updatedDamage = qBound<qint64>(0, static_cast<qint64>(damage) + amount, MAX_COUNTER_VALUE);
+            const int updatedDamage = static_cast<int>(
+                qBound<qint64>(qint64{0}, static_cast<qint64>(damage) + amount, qint64{MAX_COUNTER_VALUE}));
             if (updatedDamage == damage) {
                 return QString();
             }

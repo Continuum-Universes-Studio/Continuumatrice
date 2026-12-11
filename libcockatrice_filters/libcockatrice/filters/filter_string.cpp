@@ -228,7 +228,7 @@ static void setupParserRules()
         return [=](const CardData &x) -> bool {
             for (const auto &printings : x->getSets()) {
                 for (const auto &printing : printings) {
-                    if (rarity == printing.getProperty("rarity")) {
+                    if (rarity.compare(printing.getProperty("rarity"), Qt::CaseInsensitive) == 0) {
                         return true;
                     }
                 }

@@ -121,6 +121,38 @@ TEST_F(CardQuery, CombatStatQueriesUseNativeFields)
     EXPECT_TRUE(FilterString("HP=7").check(card));
     EXPECT_FALSE(FilterString("hp<7").check(card));
 }
+
+TEST_F(CardQuery, ContinuumFactionQueriesMatchScalarMetadataAndIgnoreMissingValues)
+{
+    auto member = CardInfo::newInstance("Coalition Member", "", false,
+                                        {{"type", "Character"}, {"faction", "Imperial Coalition"}}, {}, {}, {}, {});
+    auto otherFaction = CardInfo::newInstance("Other Faction", "", false, {{"faction", "Free Systems"}}, {}, {},
+                                              {}, {});
+    auto noFaction = CardInfo::newInstance("Unaffiliated", "", false, {{"type", "Character"}}, {}, {}, {}, {});
+
+    EXPECT_TRUE(FilterString("faction:\"Imperial Coalition\"").check(member));
+    EXPECT_TRUE(FilterString("faction:imperial").check(member));
+    EXPECT_FALSE(FilterString("faction:Imperial").check(otherFaction));
+    EXPECT_FALSE(FilterString("faction:Imperial").check(noFaction));
+    EXPECT_TRUE(FilterString("type:Character faction:\"Imperial Coalition\"").check(member));
+    EXPECT_FALSE(FilterString("type:Character faction:\"Imperial Coalition\"").check(noFaction));
+}
+
+TEST_F(CardQuery, ContinuumKeywordQueriesMatchIndividualValuesAndIgnoreMissingValues)
+{
+    auto keyworded = CardInfo::newInstance("Keyworded", "", false,
+                                           {{"type", "Action"}, {"keywords", "Flight, Shielding"}}, {}, {}, {}, {});
+    auto otherKeyword = CardInfo::newInstance("Other Keyword", "", false, {{"keywords", "Ward"}}, {}, {}, {}, {});
+    auto noKeywords = CardInfo::newInstance("No Keywords", "", false, {{"type", "Action"}}, {}, {}, {}, {});
+
+    EXPECT_TRUE(FilterString("keyword:Flight").check(keyworded));
+    EXPECT_TRUE(FilterString("keywords:\"Shielding\"").check(keyworded));
+    EXPECT_TRUE(FilterString("keyword:flight").check(keyworded));
+    EXPECT_FALSE(FilterString("keyword:Shielding").check(otherKeyword));
+    EXPECT_FALSE(FilterString("keyword:Flight").check(noKeywords));
+    EXPECT_TRUE(FilterString("type:Action keyword:Flight keyword:Shielding").check(keyworded));
+    EXPECT_FALSE(FilterString("type:Action keyword:Flight keyword:Shielding").check(noKeywords));
+}
 QUERY(ColorSpaceAfterColon, cat, "c: g", true)
 QUERY(ColorSpaceBeforeOperator, cat, "c !g", true)
 QUERY(SetSpaceAfterColon, cat, "set: cat", true)
@@ -306,6 +338,17 @@ protected:
         return CardInfo::newInstance("Test Card", "", false, {}, {}, {}, setsInfo, CardInfo::UiAttributes());
     }
 
+    CardInfoPtr newCardWithRarity(const QString &rarity)
+    {
+        PrintingInfo printing(mainSet);
+        if (!rarity.isEmpty()) {
+            printing.setProperty("rarity", rarity);
+        }
+        SetToPrintingsMap setsInfo;
+        setsInfo["EOE"].append(printing);
+        return CardInfo::newInstance("Rarity Test Card", "", false, {}, {}, {}, setsInfo, CardInfo::UiAttributes());
+    }
+
     NoopCardSetPriorityController controller;
     CardSetPtr mainSet;
     CardSetPtr commanderSet;
@@ -344,6 +387,16 @@ TEST_F(SetQuery, ComparisonMatchesByReleaseDate)
     EXPECT_FALSE(FilterString("set>EOE").check(onlyInOldSet));
     EXPECT_TRUE(FilterString("set>=EOE").check(inBothSets));
     EXPECT_FALSE(FilterString("set<EOE").check(inBothSets));
+}
+
+TEST_F(SetQuery, RarityIsCaseInsensitiveAndMissingRarityDoesNotMatch)
+{
+    const CardData capitalizedRarity = newCardWithRarity("Fixture");
+    const CardData missingRarity = newCardWithRarity("");
+
+    EXPECT_TRUE(FilterString("r:fixture").check(capitalizedRarity));
+    EXPECT_TRUE(FilterString("r:Fixture").check(capitalizedRarity));
+    EXPECT_FALSE(FilterString("r:fixture").check(missingRarity));
 }
 
 int main(int argc, char **argv)

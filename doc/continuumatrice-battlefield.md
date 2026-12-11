@@ -32,3 +32,5 @@ The font is also detected if already installed as "Continuumorphous Regular" or 
 ## Compatibility
 
 The existing drag/drop, stacking, card counters, playmats, and multiplayer protocols are preserved. The automatic `tablerow` placement is explicitly mapped `0 -> Front`, `1 -> Support`, `2 -> Command` (not Cockatrice's reversed Magic-oriented mapping). This does **not** enforce gameplay placement restrictions.
+
+The in-game Messages log identifies the destination section when a card enters the shared Table zone and records moves between Front, Support, and Command. Repositioning a card within one section remains unlogged; these sections are presentation rows, not separate network zones.

@@ -28,6 +28,7 @@ private:
     QMap<int, int> counters;
     QString annotation;
     QString pt;
+    int damage = 0;
     int maxObservedHp = -1;
     bool hpDamaged = false;
     bool doesntUntap = false;
@@ -53,6 +54,7 @@ signals:
     void countersChanged(const QMap<int, int> &newCounters);
     void annotationChanged(const QString &newAnnotation);
     void ptChanged(const QString &newPt);
+    void damageChanged(int newDamage);
     void doesntUntapChanged(bool newValue);
     void destroyOnZoneChangeChanged(bool newValue);
     void attachedToChanged(CardState *newAttachedTo);
@@ -180,6 +182,13 @@ public:
     {
         return hpDamaged;
     }
+
+    int getDamage() const
+    {
+        return damage;
+    }
+
+    void setDamage(int _damage);
 
     void setPT(const QString &_pt);
 

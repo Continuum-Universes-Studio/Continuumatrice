@@ -395,7 +395,15 @@ private:
             case AttrPT:
                 return tr("set %1's attack/armor/HP to %2.").arg(name, value);
             case AttrDamage:
-                return tr("dealt %1 damage to %2.").arg(value, name);
+                {
+                    bool amountOk = false;
+                    const int amount = value.toInt(&amountOk);
+                    if (amountOk && amount < 0) {
+                        return tr("removed %1 damage from %2.")
+                            .arg(QString::number(-static_cast<qint64>(amount)), name);
+                    }
+                    return tr("dealt %1 damage to %2.").arg(value, name);
+                }
             case AttrAnnotation:
                 return value.isEmpty() ? tr("cleared %1's annotation.").arg(name)
                                        : tr("annotated %1: %2").arg(name, value);

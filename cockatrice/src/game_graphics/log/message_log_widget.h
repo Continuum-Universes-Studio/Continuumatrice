@@ -82,8 +82,10 @@ public slots:
                      CardState *card,
                      CardZoneLogic *startZone,
                      int oldX,
+                     int oldY,
                      CardZoneLogic *targetZone,
-                     int newX);
+                     int newX,
+                     int newY);
     void logMulligan(PlayerLogic *player, int number);
     void logReplayStarted(int gameId);
     void logReadyStart(PlayerLogic *player);

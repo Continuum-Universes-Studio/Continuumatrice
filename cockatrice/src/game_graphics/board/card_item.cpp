@@ -155,8 +155,8 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
             transformPainter(painter, translatedSize, tapAngle);
             // Cover the fixed numbers baked into card art with the live match values.
             const qreal rowHeight = 8 * scaleFactor;
-            const QRectF panel(translatedSize.width() - 18 * scaleFactor,
-                               translatedSize.height() - 41 * scaleFactor, 16 * scaleFactor, 26 * scaleFactor);
+            const QRectF panel(translatedSize.width() - 32 * scaleFactor,
+                               translatedSize.height() - 41 * scaleFactor, 30 * scaleFactor, 26 * scaleFactor);
             painter->setRenderHint(QPainter::Antialiasing, true);
             painter->setPen(QPen(QColor(190, 190, 190), scaleFactor));
             painter->setBrush(QColor(5, 7, 10));
@@ -171,8 +171,11 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
             auto displayValue = [](const QString &value) {
                 return value == QLatin1String("?") ? QStringLiteral("—") : value;
             };
-            const QStringList orderedValues{displayValue(values.at(1)), displayValue(values.at(0)),
-                                            displayValue(values.at(2))};
+            QString healthValue = displayValue(values.at(2));
+            if (state->getDamage() > 0) {
+                healthValue = QString::number(state->getDamage()) + QStringLiteral(" - ") + healthValue;
+            }
+            const QStringList orderedValues{displayValue(values.at(1)), displayValue(values.at(0)), healthValue};
             for (int row = 0; row < 3; ++row) {
                 const qreal y = panel.top() + 1 * scaleFactor + row * rowHeight;
                 const QRectF valueRect(panel.left() + scaleFactor, y, panel.width() - 2 * scaleFactor, rowHeight);
@@ -185,25 +188,6 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
             }
             painter->restore();
         }
-    }
-
-    if (!getFaceDown() && state->getDamage() > 0) {
-        painter->save();
-        const QSizeF size = getTranslatedSize(painter);
-        transformPainter(painter, size, tapAngle);
-        const qreal scale = size.width() / boundingRect().width();
-        const QRectF badge(size.width() - 24 * scale, size.height() - 49 * scale, 20 * scale, 8 * scale);
-        painter->setRenderHint(QPainter::Antialiasing, true);
-        painter->setPen(QPen(QColor(255, 180, 180), scale));
-        painter->setBrush(QColor(115, 0, 0, 235));
-        painter->drawRoundedRect(badge, 2 * scale, 2 * scale);
-        QFont damageFont = painter->font();
-        damageFont.setPixelSize(qMax(5, qRound(6 * scale)));
-        damageFont.setBold(true);
-        painter->setFont(damageFont);
-        painter->setPen(Qt::white);
-        painter->drawText(badge, Qt::AlignCenter, QStringLiteral("D%1").arg(state->getDamage()));
-        painter->restore();
     }
 
     if (!state->getAnnotation().isEmpty()) {

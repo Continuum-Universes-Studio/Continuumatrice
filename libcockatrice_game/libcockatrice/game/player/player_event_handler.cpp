@@ -278,9 +278,9 @@ void PlayerEventHandler::setCardAttrHelper(const GameEventContext &context,
                 bool damageOk = false;
                 const int delta = avalue.toInt(&damageOk);
                 if (damageOk) {
-                    card->setDamage(static_cast<int>(qBound<qint64>(0,
+                    card->setDamage(static_cast<int>(qBound<qint64>(qint64{0},
                                                                     static_cast<qint64>(card->getDamage()) + delta,
-                                                                    MAX_COUNTER_VALUE)));
+                                                                    qint64{MAX_COUNTER_VALUE})));
                 }
             }
             break;

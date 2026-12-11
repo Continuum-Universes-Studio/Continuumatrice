@@ -3,6 +3,8 @@
 #include "../../relation/card_relation.h"
 #include "libcockatrice/card/database/card_database_data.h"
 #include "libcockatrice/card/database/parser/card_database_parser.h"
+#include "libcockatrice/card/essence_types.h"
+#include "libcockatrice/card/game_specific_terms.h"
 #include "libcockatrice/card/lazy_properties_hash.h"
 #include "libcockatrice/card/printing/printing_info.h"
 #include "libcockatrice/card/relation/card_relation_type.h"
@@ -278,7 +280,11 @@ QHash<QString, QString> CockatriceXml4Parser::loadCardPropertiesFromXml(QXmlStre
 
         auto xmlName = xml.name().toString();
         if (!xmlName.isEmpty()) {
-            properties.insert(xmlName, xml.readElementText(QXmlStreamReader::IncludeChildElements));
+            QString value = xml.readElementText(QXmlStreamReader::IncludeChildElements);
+            if (xmlName == EssenceProperties::Types) {
+                value = Essence::normalizeIdentity(value);
+            }
+            properties.insert(xmlName, value);
         }
     }
     return properties;

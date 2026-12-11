@@ -37,6 +37,24 @@ inline QString normalizeIdentity(const QString &input)
     return normalized;
 }
 
+// Canonicalize legacy cost symbols without rewriting malformed or descriptive values.
+// Valid symbol runs preserve separators, braces, whitespace, and generic numbers.
+inline QString normalizeCostSymbols(const QString &input)
+{
+    for (const QChar code : input) {
+        const QChar upper = code.toUpper();
+        if (code.isSpace() || code.isDigit() || code == QChar('{') || code == QChar('}') || isSymbol(upper) ||
+            upper == QChar('P')) {
+            continue;
+        }
+        return input;
+    }
+
+    QString normalized = input.toUpper();
+    normalized.replace(QChar('P'), QChar('D'));
+    return normalized;
+}
+
 // Costs may contain bare or braced symbols, e.g. MSN or {M}{S}{N}.
 // Decimal quantities are passed through as generic amounts for display.
 // Hybrid/phrexian/other MTG-specific syntax is NOT defined as Essence.

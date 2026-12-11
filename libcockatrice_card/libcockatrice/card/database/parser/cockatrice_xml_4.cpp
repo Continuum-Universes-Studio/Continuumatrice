@@ -283,6 +283,8 @@ QHash<QString, QString> CockatriceXml4Parser::loadCardPropertiesFromXml(QXmlStre
             QString value = xml.readElementText(QXmlStreamReader::IncludeChildElements);
             if (xmlName == EssenceProperties::Types) {
                 value = Essence::normalizeIdentity(value);
+            } else if (xmlName == EssenceProperties::Cost) {
+                value = Essence::normalizeCostSymbols(value);
             }
             properties.insert(xmlName, value);
         }

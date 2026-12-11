@@ -259,6 +259,7 @@ TEST(CardDatabaseTest, Xml4LocalizedDataAndEssenceMigrationRoundTrip)
     card->setProperty("format-standard", "legal");
     card->setProperty("colors", "R");
     card->setProperty("essence", "PMS");
+    card->setProperty("essencecost", "{2}{p}m");
 
     SetNameMap sets;
     sets.insert("TST", set);
@@ -286,7 +287,8 @@ TEST(CardDatabaseTest, Xml4LocalizedDataAndEssenceMigrationRoundTrip)
     ASSERT_TRUE(loaded->hasProperty("colors"));
     ASSERT_EQ(loaded->getProperty("essence"), "MSD");
     ASSERT_EQ(loaded->getEssenceTypes(), "MSD");
-    ASSERT_EQ(loaded->getProperties().size(), 3);
+    ASSERT_EQ(loaded->getEssenceCost(), "{2}{D}M");
+    ASSERT_EQ(loaded->getProperties().size(), 4);
 
     const QList<PrintingInfo> printings = loaded->getSets().value("TST");
     ASSERT_FALSE(printings.isEmpty());

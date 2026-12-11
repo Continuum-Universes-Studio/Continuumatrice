@@ -68,6 +68,12 @@ TEST(EssenceTypesTest, NormalizesUniqueIdentityInCanonicalOrder)
     EXPECT_EQ(Essence::normalizeIdentity(QStringLiteral("WU")), QString());
 }
 
+TEST(EssenceTypesTest, NormalizesLegacyCostCodeAndPreservesUnsupportedText)
+{
+    EXPECT_EQ(Essence::normalizeCostSymbols(QStringLiteral("{2}{p}m")), QStringLiteral("{2}{D}M"));
+    EXPECT_EQ(Essence::normalizeCostSymbols(QStringLiteral("Power")), QStringLiteral("Power"));
+}
+
 TEST(EssenceTypesTest, NativePropertiesTakePrecedenceOverLegacyFallbacks)
 {
     const QHash<QString, QString> props = {

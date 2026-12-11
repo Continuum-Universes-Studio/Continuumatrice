@@ -247,6 +247,7 @@ TEST(CardDatabaseTest, Xml4LocalizedDataAndEssenceMigrationRoundTrip)
 
     QHash<QString, QString> props;
     props["manacost"] = "1R";
+    props["rarity"] = "Fixture";
     PrintingInfo printing(set, LazyPropertiesHash(props));
     SetToPrintingsMap setsInfo;
     setsInfo["TST"].append(printing);
@@ -258,8 +259,16 @@ TEST(CardDatabaseTest, Xml4LocalizedDataAndEssenceMigrationRoundTrip)
     card->setLocalizedText("de", "Blitzschlag fügt 3 Schadenspunkte zu.");
     card->setProperty("format-standard", "legal");
     card->setProperty("colors", "R");
+    card->setProperty("type", "Character");
+    card->setProperty("identity", "The Example Guardian");
+    card->setProperty("attack", "9");
+    card->setProperty("armour", "3");
+    card->setProperty("health", "12");
+    card->setProperty("faction", "Imperial Coalition");
+    card->setProperty("keywords", "Flight, Shielding");
     card->setProperty("essence", "PMS");
     card->setProperty("essencecost", "{2}{p}m");
+    card->setProperty("essencevalue", "4");
 
     SetNameMap sets;
     sets.insert("TST", set);
@@ -285,14 +294,22 @@ TEST(CardDatabaseTest, Xml4LocalizedDataAndEssenceMigrationRoundTrip)
     ASSERT_EQ(loaded->getLocalizedText("fr"), "Deal 3 damage.");
     ASSERT_EQ(loaded->getProperty("format-standard"), "legal");
     ASSERT_TRUE(loaded->hasProperty("colors"));
+    ASSERT_EQ(loaded->getCardType(), "Character");
+    ASSERT_EQ(loaded->getIdentity(), "The Example Guardian");
+    ASSERT_EQ(loaded->getAttack(), "9");
+    ASSERT_EQ(loaded->getArmour(), "3");
+    ASSERT_EQ(loaded->getHealth(), "12");
+    ASSERT_EQ(loaded->getProperty("faction"), "Imperial Coalition");
+    ASSERT_EQ(loaded->getProperty("keywords"), "Flight, Shielding");
     ASSERT_EQ(loaded->getProperty("essence"), "MSD");
     ASSERT_EQ(loaded->getEssenceTypes(), "MSD");
     ASSERT_EQ(loaded->getEssenceCost(), "{2}{D}M");
-    ASSERT_EQ(loaded->getProperties().size(), 4);
+    ASSERT_EQ(loaded->getEssenceValue(), "4");
 
     const QList<PrintingInfo> printings = loaded->getSets().value("TST");
     ASSERT_FALSE(printings.isEmpty());
     ASSERT_EQ(printings.first().getProperty("manacost"), "1R");
+    ASSERT_EQ(printings.first().getProperty("rarity"), "Fixture");
 }
 
 #ifdef Q_OS_UNIX

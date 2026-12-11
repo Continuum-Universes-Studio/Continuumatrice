@@ -366,6 +366,7 @@ void PlayerEventHandler::eventMoveCard(const Event_MoveCard &event, const GameEv
     if (card == nullptr) {
         return;
     }
+    const int logY = card->getGridPoint().y();
     const bool zoneChanged = startZone != targetZone;
     const bool ownerChanged = zoneChanged && startZone->getPlayer() != targetZone->getPlayer();
     emit cardViewRefreshRequested(card, zoneChanged, ownerChanged ? targetZone->getPlayer() : nullptr);
@@ -397,7 +398,7 @@ void PlayerEventHandler::eventMoveCard(const Event_MoveCard &event, const GameEv
     if (context.HasExtension(Context_UndoDraw::ext)) {
         emit logUndoDraw(player, card->getName());
     } else {
-        emit logMoveCard(player, card, startZone, logPosition, targetZone, logX);
+        emit logMoveCard(player, card, startZone, logPosition, logY, targetZone, logX, y);
     }
 
     targetZone->addCard(card, true, x, y);

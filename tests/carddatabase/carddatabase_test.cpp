@@ -105,6 +105,11 @@ TEST(CardInfoTest, ContinuumIdentityAndStatsHaveNativeAndLegacyPropertyAccess)
     EXPECT_EQ(native->getCombatStats(), "10/3/12");
     EXPECT_EQ(native->getPowTough(), "10/12"); // Legacy accessor remains useful.
 
+    auto conflictingHealth = CardInfo::newInstance("Canonical Health Wins");
+    conflictingHealth->setProperty("health", "12");
+    conflictingHealth->setProperty("hp", "4");
+    EXPECT_EQ(conflictingHealth->getHealth(), "12");
+
     auto legacyMse = CardInfo::newInstance("Legacy Continuum Card");
     legacyMse->setProperty("alias", "The Guardian");
     legacyMse->setProperty("strength", "9");

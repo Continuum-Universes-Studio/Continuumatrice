@@ -381,11 +381,11 @@ QString CardInfo::getArmour() const
 }
 QString CardInfo::getHealth() const
 {
-    if (hasProperty(ContinuumCardProperties::Hp)) {
-        return getProperty(ContinuumCardProperties::Hp);
-    }
     if (hasProperty(ContinuumCardProperties::Health)) {
         return getProperty(ContinuumCardProperties::Health);
+    }
+    if (hasProperty(ContinuumCardProperties::Hp)) {
+        return getProperty(ContinuumCardProperties::Hp);
     }
     const QString legacyStats = getProperty(Mtg::PowTough);
     const qsizetype slash = legacyStats.indexOf(QLatin1Char('/'));

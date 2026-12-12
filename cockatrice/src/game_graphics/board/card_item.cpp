@@ -16,6 +16,8 @@
 #include <QCursor>
 #include <QFlags>
 #include <QFont>
+#include <QFontMetricsF>
+#include <QHash>
 #include <QGraphicsItem>
 #include <QGraphicsScene>
 #include <QGraphicsSceneMouseEvent>
@@ -23,6 +25,7 @@
 #include <QMapIterator>
 #include <QObject>
 #include <QPainter>
+#include <QPixmap>
 #include <QPen>
 #include <QRectF>
 #include <QSharedPointer>
@@ -32,12 +35,14 @@
 #include <QVariant>
 #include <QtGlobal>
 #include <libcockatrice/card/card_info.h>
+#include <libcockatrice/card/element_symbols.h>
 #include <libcockatrice/game/abstract_game.h>
 #include <libcockatrice/game/board/card_state.h>
 #include <libcockatrice/game/game_state.h>
 #include <libcockatrice/game/phase.h>
 #include <libcockatrice/game/player/player_actions.h>
 #include <libcockatrice/game/player/player_info.h>
+
 #include <libcockatrice/game/player/player_logic.h>
 #include <libcockatrice/game/player/player_manager.h>
 #include <libcockatrice/game/zones/card_zone_logic.h>
@@ -47,6 +52,19 @@
 #include <libcockatrice/settings/interface_settings.h>
 #include <libcockatrice/utility/card_ref.h>
 #include <qnamespace.h>
+
+namespace
+{
+const QPixmap &elementSymbolPixmap(const QString &resourcePath)
+{
+    static QHash<QString, QPixmap> cache;
+    auto it = cache.constFind(resourcePath);
+    if (it != cache.constEnd()) {
+        return it.value();
+    }
+    return cache.insert(resourcePath, QPixmap(resourcePath)).value();
+}
+} // namespace
 
 struct CardRef;
 
@@ -175,7 +193,10 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
             if (state->getDamage() > 0) {
                 healthValue = QString::number(state->getDamage()) + QStringLiteral(" - ") + healthValue;
             }
-            const QStringList orderedValues{displayValue(values.at(1)), displayValue(values.at(0)), healthValue};
+            QString attackValue = displayValue(values.at(0));
+            const QStringList attackSymbols = ContinuumElementSymbols::extractInlineTokens(attackValue);
+            attackValue = ContinuumElementSymbols::removeInlineTokens(attackValue);
+            const QStringList orderedValues{displayValue(values.at(1)), attackValue, healthValue};
             for (int row = 0; row < 3; ++row) {
                 const qreal y = panel.top() + 1 * scaleFactor + row * rowHeight;
                 const QRectF valueRect(panel.left() + scaleFactor, y, panel.width() - 2 * scaleFactor, rowHeight);
@@ -184,7 +205,39 @@ void CardItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, 
                                              panel.width() - 4 * scaleFactor, rowHeight), QColor(85, 0, 0));
                 }
                 painter->setPen(row == 2 && damaged ? QColor(255, 75, 75) : Qt::white);
-                painter->drawText(valueRect, Qt::AlignCenter, orderedValues.at(row));
+                if (row == 1 && !attackSymbols.isEmpty()) {
+                    const QString attackText = orderedValues.at(row);
+                    const qreal iconGap = 0.5 * scaleFactor;
+                    const qreal textWidth = QFontMetricsF(statFont).horizontalAdvance(attackText);
+                    const qreal availableIconWidth = valueRect.width() - textWidth - scaleFactor;
+                    const qreal iconSize = qMin(7 * scaleFactor,
+                                                qMax(2 * scaleFactor,
+                                                     (availableIconWidth - (attackSymbols.size() - 1) * iconGap) /
+                                                         attackSymbols.size()));
+                    const qreal groupWidth = textWidth + attackSymbols.size() * (iconSize + iconGap) - iconGap;
+                    qreal x = panel.center().x() - groupWidth / 2;
+                    painter->drawText(QRectF(x, valueRect.top(), textWidth + scaleFactor, valueRect.height()),
+                                      Qt::AlignVCenter | Qt::AlignLeft, attackText);
+                    x += textWidth + scaleFactor;
+                    for (const QString &token : attackSymbols) {
+                        const auto *symbol = ContinuumElementSymbols::find(token);
+                        if (!symbol) {
+                            continue;
+                        }
+                        const QPixmap &icon = elementSymbolPixmap(ContinuumElementSymbols::imageResource(*symbol));
+                        if (!icon.isNull()) {
+                            const QSizeF iconSizePreserved = QSizeF(icon.size()).scaled(QSizeF(iconSize, iconSize),
+                                                                                      Qt::KeepAspectRatio);
+                            const QRectF iconRect(x + (iconSize - iconSizePreserved.width()) / 2,
+                                                  valueRect.center().y() - iconSizePreserved.height() / 2,
+                                                  iconSizePreserved.width(), iconSizePreserved.height());
+                            painter->drawPixmap(iconRect, icon, QRectF(icon.rect()));
+                        }
+                        x += iconSize + iconGap;
+                    }
+                } else {
+                    painter->drawText(valueRect, Qt::AlignCenter, orderedValues.at(row));
+                }
             }
             painter->restore();
         }

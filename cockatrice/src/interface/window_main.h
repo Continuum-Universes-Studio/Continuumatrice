@@ -47,6 +47,7 @@
 
 class QAction;
 class QToolButton;
+class QComboBox;
 class QWidget;
 class pqTestUtility;
 struct LocalGameOptions;
@@ -186,6 +187,7 @@ private:
     QMenu *cockatriceMenu, *dbMenu, *tabsMenu, *helpMenu, *trayIconMenu;
     QAction *aAbout, *aSettings, *aShow, *aExit;
     QToolButton *settingsButton = nullptr;
+    QComboBox *artVisibilityCombo = nullptr;
     QAction *aConnect, *aDisconnect, *aRegister, *aForgotPassword, *aSinglePlayer, *aWatchReplay, *aFullScreen;
     QAction *aManageSets, *aEditTokens, *aOpenCustomFolder, *aOpenCustomsetsFolder, *aAddCustomSet,
         *aReloadCardDatabase;

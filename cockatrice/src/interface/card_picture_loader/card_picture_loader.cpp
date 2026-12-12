@@ -162,7 +162,9 @@ void CardPictureLoader::getPixmap(QPixmap &pixmap, const ExactCard &card, QSize 
         return;
     }
 
-    QString key = card.getPixmapCacheKey();
+    ExactCard imageCard = card;
+    imageCard.setArtVisibilityKey(artVisibilityKey(SettingsCache::instance().cardsDisplay().getArtVisibility()));
+    QString key = imageCard.getPixmapCacheKey();
     QString sizeKey = key + QLatin1Char('_') + QString::number(size.width()) + "x" + QString::number(size.height());
 
     if (QPixmapCache::find(sizeKey, &pixmap)) {
@@ -180,7 +182,7 @@ void CardPictureLoader::getPixmap(QPixmap &pixmap, const ExactCard &card, QSize 
                 failedAtTime.addSecs(RETRY_FAILED_CARDS_SECS) < QDateTime::currentDateTime()) {
                 getInstance().failedAt.remove(key);
                 QPixmapCache::remove(key);
-                getInstance().worker->enqueueImageLoad(card);
+                getInstance().worker->enqueueImageLoad(imageCard);
             }
             return;
         }
@@ -197,7 +199,7 @@ void CardPictureLoader::getPixmap(QPixmap &pixmap, const ExactCard &card, QSize 
 
     // add the card to the load queue
     qCDebug(CardPictureLoaderLog) << "Enqueuing " << card.getName() << " for " << card.getPixmapCacheKey();
-    getInstance().worker->enqueueImageLoad(card);
+    getInstance().worker->enqueueImageLoad(imageCard);
 }
 
 void CardPictureLoader::imageLoaded(const ExactCard &card, const QImage &image)
@@ -223,7 +225,8 @@ void CardPictureLoader::imageLoaded(const ExactCard &card, const QImage &image)
 
     QPixmapCache::insert(card.getPixmapCacheKey(), finalPixmap);
 
-    if (static_cast<CardPictureLoaderCacheMethod::CacheMethod>(
+    if (card.getArtVisibilityKey().isEmpty() &&
+        static_cast<CardPictureLoaderCacheMethod::CacheMethod>(
             SettingsCache::instance().cacheStorage().getCardPictureLoaderCacheMethod()) ==
         CardPictureLoaderCacheMethod::CacheMethod::FILESYSTEM_CACHE) {
         saveCardImageToLocalStorage(card, finalPixmap);

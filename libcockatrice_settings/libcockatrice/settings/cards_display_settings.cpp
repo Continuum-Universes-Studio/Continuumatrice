@@ -18,6 +18,21 @@ bool CardsDisplaySettings::getDisplayCardNames() const
     return getValue("displayCardNames", QString(), QString(), true).toBool();
 }
 
+ArtVisibility CardsDisplaySettings::getArtVisibility() const
+{
+    return artVisibilityFromKey(getValue("artVisibility", QString(), QString(), QStringLiteral("streamer"))
+                                    .toString());
+}
+
+void CardsDisplaySettings::setArtVisibility(ArtVisibility visibility)
+{
+    if (visibility == getArtVisibility()) {
+        return;
+    }
+    setValue(artVisibilityKey(visibility), "artVisibility");
+    emit artVisibilityChanged(visibility);
+}
+
 bool CardsDisplaySettings::getRoundCardCorners() const
 {
     return getValue("roundCardCorners", QString(), QString(), true).toBool();

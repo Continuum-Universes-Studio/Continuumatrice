@@ -130,6 +130,29 @@ QImage CardPictureLoaderLocal::tryLoad(const ExactCard &toLoad) const
 
     qCDebug(CardPictureLoaderLocalLog).nospace()
         << "[card: " << cardName << " set: " << setName << "]: Attempting to load picture from local";
+    const QString visibility = toLoad.getArtVisibilityKey();
+    if (visibility == QLatin1String("streamer")) {
+        return tryLoadCardImageFromDisk(setName, correctedCardName + QStringLiteral("--streamer"), collectorNumber,
+                                        providerId);
+    }
+    if (visibility == QLatin1String("mature")) {
+        for (const QString &tier : {QStringLiteral("lewd"), QStringLiteral("unveiled"),
+                                    QStringLiteral("canonical"), QStringLiteral("streamer")}) {
+            QImage variant = tryLoadCardImageFromDisk(setName, correctedCardName + QStringLiteral("--") + tier,
+                                                      collectorNumber, providerId);
+            if (!variant.isNull()) {
+                return variant;
+            }
+        }
+    } else if (visibility == QLatin1String("canonical")) {
+        for (const QString &tier : {QStringLiteral("canonical"), QStringLiteral("streamer")}) {
+            QImage variant = tryLoadCardImageFromDisk(setName, correctedCardName + QStringLiteral("--") + tier,
+                                                      collectorNumber, providerId);
+            if (!variant.isNull()) {
+                return variant;
+            }
+        }
+    }
     return tryLoadCardImageFromDisk(setName, correctedCardName, collectorNumber, providerId);
 }
 

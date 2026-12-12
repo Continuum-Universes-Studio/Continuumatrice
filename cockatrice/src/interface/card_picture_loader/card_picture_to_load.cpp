@@ -26,6 +26,12 @@
 CardPictureToLoad::CardPictureToLoad(const ExactCard &_card)
     : card(_card), urlTemplates(SettingsCache::instance().downloads().getAllURLs())
 {
+    if (card.getArtVisibilityKey() == QLatin1String("streamer") ||
+        card.getArtVisibilityKey() == QLatin1String("canonical") ||
+        card.getArtVisibilityKey() == QLatin1String("mature")) {
+        // Generic provider URLs have no tier information and cannot satisfy a visibility policy.
+        urlTemplates.clear();
+    }
     if (card) {
         sortedSets = extractSetsSorted(card);
         currentSetIndex = 0;
@@ -99,10 +105,26 @@ void CardPictureToLoad::populateSetUrls()
     currentSetUrls.clear();
 
     if (card && currentSet) {
-        QString setCustomURL = findPrintingForSet(card, currentSet->getShortName()).getProperty("picurl");
-
-        if (!setCustomURL.isEmpty()) {
-            currentSetUrls.append(setCustomURL);
+        const PrintingInfo printing = findPrintingForSet(card, currentSet->getShortName());
+        const QString visibility = card.getArtVisibilityKey();
+        QStringList properties;
+        if (visibility == QLatin1String("streamer")) {
+            properties << QStringLiteral("picurlStreamer");
+        } else if (visibility == QLatin1String("canonical")) {
+            properties << QStringLiteral("picurlCanonical") << QStringLiteral("picurlStreamer")
+                       << QStringLiteral("picurl");
+        } else if (visibility == QLatin1String("mature")) {
+            properties << QStringLiteral("picurlLewd") << QStringLiteral("picurlUnveiled")
+                       << QStringLiteral("picurlCanonical") << QStringLiteral("picurlStreamer")
+                       << QStringLiteral("picurl");
+        } else {
+            properties << QStringLiteral("picurl");
+        }
+        for (const QString &property : properties) {
+            const QString url = printing.getProperty(property);
+            if (!url.isEmpty()) {
+                currentSetUrls.append(url);
+            }
         }
     }
 

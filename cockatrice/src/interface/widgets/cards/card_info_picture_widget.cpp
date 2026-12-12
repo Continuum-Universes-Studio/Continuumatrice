@@ -97,6 +97,8 @@ CardInfoPictureWidget::CardInfoPictureWidget(QWidget *parent, const bool _hoverT
             });
     connect(&SettingsCache::instance().cardsDisplay(), &CardsDisplaySettings::cardLangChanged, this,
             &CardInfoPictureWidget::updatePixmap);
+    connect(&SettingsCache::instance().cardsDisplay(), &CardsDisplaySettings::artVisibilityChanged, this,
+            &CardInfoPictureWidget::updatePixmap);
 }
 
 /**

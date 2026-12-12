@@ -25,6 +25,10 @@
                 <xs:attribute type="xs:string" name="muid" use="optional" />
                 <xs:attribute type="xs:string" name="uuid" use="optional" />
                 <xs:attribute type="xs:anyURI" name="picurl" use="optional" />
+                <xs:attribute type="xs:anyURI" name="picurlCanonical" use="optional" />
+                <xs:attribute type="xs:anyURI" name="picurlUnveiled" use="optional" />
+                <xs:attribute type="xs:anyURI" name="picurlLewd" use="optional" />
+                <xs:attribute type="xs:anyURI" name="picurlStreamer" use="optional" />
                 <!-- permit usage of the old, half-uppercase tag -->
                 <xs:attribute type="xs:anyURI" name="picURL" use="optional" />
                 <xs:attribute type="xs:string" name="num" use="optional" />

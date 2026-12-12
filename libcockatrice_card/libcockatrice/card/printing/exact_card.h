@@ -24,6 +24,7 @@ class ExactCard
 {
     CardInfoPtr card;
     PrintingInfo printing;
+    QString artVisibilityKey; ///< Snapshot for an asynchronous image request; not part of card identity.
 
 public:
     /**
@@ -95,6 +96,8 @@ public:
      * allowing different printings of the same card to map to different cache entries.
      */
     [[nodiscard]] QString getPixmapCacheKey() const;
+    void setArtVisibilityKey(const QString &key) { artVisibilityKey = key; }
+    [[nodiscard]] const QString &getArtVisibilityKey() const { return artVisibilityKey; }
 
     /**
      * @brief Indicates whether this ExactCard represents no valid card.

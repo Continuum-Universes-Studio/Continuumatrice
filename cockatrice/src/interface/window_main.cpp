@@ -38,6 +38,7 @@
 #include "../main.h"
 #include "abstract_client.h"
 #include "at_risk_data_warning.h"
+#include "card_picture_loader/card_picture_loader.h"
 #include "card_database_update/card_database_update_status_bar.h"
 #include "card_database_update/card_update_progress.h"
 #include "intents/contexts/context_connect_to_server.h"
@@ -69,6 +70,7 @@
 #include <QApplication>
 #include <QButtonGroup>
 #include <QCloseEvent>
+#include <QComboBox>
 #include <QDateTime>
 #include <QDebug>
 #include <QDialog>
@@ -79,7 +81,9 @@
 #include <QFileInfo>
 #include <QFlags>
 #include <QFutureWatcher>
+#include <QHBoxLayout>
 #include <QIODevice>
+#include <QLabel>
 #include <QLocalSocket>
 #include <QMenu>
 #include <QMenuBar>
@@ -109,6 +113,7 @@
 #include <libcockatrice/protocol/pb/game_replay.pb.h>
 #include <libcockatrice/protocol/pb/room_commands.pb.h>
 #include <libcockatrice/settings/cache_storage_settings.h>
+#include <libcockatrice/settings/cards_display_settings.h>
 #include <libcockatrice/settings/debug_settings.h>
 #include <libcockatrice/settings/download_settings.h>
 #include <libcockatrice/settings/interface_settings.h>
@@ -637,7 +642,29 @@ MainWindow::MainWindow(QWidget *parent)
     settingsButton->setStyleSheet(
         QStringLiteral("QToolButton { border: none; background: transparent; padding: 4px; }"));
     connect(settingsButton, &QToolButton::clicked, this, &MainWindow::actSettings);
-    tabSupervisor->setCornerWidget(settingsButton, Qt::TopRightCorner);
+    auto *corner = new QWidget(tabSupervisor);
+    auto *cornerLayout = new QHBoxLayout(corner);
+    cornerLayout->setContentsMargins(2, 0, 2, 0);
+    cornerLayout->setSpacing(4);
+    cornerLayout->addWidget(new QLabel(tr("Art visibility:"), corner));
+    artVisibilityCombo = new QComboBox(corner);
+    artVisibilityCombo->setObjectName(QStringLiteral("artVisibilityCombo"));
+    artVisibilityCombo->addItem(tr("Streamer"), artVisibilityKey(ArtVisibility::Streamer));
+    artVisibilityCombo->addItem(tr("Canonical"), artVisibilityKey(ArtVisibility::Canonical));
+    artVisibilityCombo->addItem(tr("Mature"), artVisibilityKey(ArtVisibility::Mature));
+    artVisibilityCombo->setToolTip(tr("Choose which card art may appear in this client."));
+    artVisibilityCombo->setCurrentIndex(artVisibilityCombo->findData(
+        artVisibilityKey(SettingsCache::instance().cardsDisplay().getArtVisibility())));
+    cornerLayout->addWidget(artVisibilityCombo);
+    cornerLayout->addWidget(settingsButton);
+    connect(artVisibilityCombo, &QComboBox::currentIndexChanged, this, [this](int index) {
+        if (index >= 0) {
+            SettingsCache::instance().cardsDisplay().setArtVisibility(
+                artVisibilityFromKey(artVisibilityCombo->itemData(index).toString()));
+            CardPictureLoader::clearPixmapCache();
+        }
+    });
+    tabSupervisor->setCornerWidget(corner, Qt::TopRightCorner);
 
     retranslateUi();
 

@@ -58,7 +58,8 @@ QString ExactCard::getPixmapCacheKey() const
 {
     QString uuid = printing.getUuid();
     QString suffix = uuid.isEmpty() ? "" : "_" + uuid;
-    return QLatin1String("card_") + card->getName() + suffix;
+    const QString visibilitySuffix = artVisibilityKey.isEmpty() ? QString() : QStringLiteral("_art_") + artVisibilityKey;
+    return QLatin1String("card_") + card->getName() + suffix + visibilitySuffix;
 }
 
 /**

@@ -6,6 +6,7 @@
 #include "../cards/card_size_widget.h"
 #include "card_database_visual_display_model.h"
 #include "libcockatrice/card/printing/exact_card.h"
+#include "../../../client/settings/cache_settings.h"
 
 #include <QAbstractItemModel>
 #include <QAbstractItemView>
@@ -21,6 +22,7 @@
 #include <QWidget>
 #include <QtGlobal>
 #include <qnamespace.h>
+#include <libcockatrice/settings/cards_display_settings.h>
 
 CardDatabaseVisualView::CardDatabaseVisualView(CardDatabaseVisualDisplayModel *_model, QWidget *parent)
     : QListView(parent), model(_model)
@@ -59,6 +61,8 @@ CardDatabaseVisualView::CardDatabaseVisualView(CardDatabaseVisualDisplayModel *_
     viewport()->setMouseTracking(true);
 
     connect(&CardPictureLoader::getInstance(), &CardPictureLoader::pixmapLoaded, this,
+            [this] { viewport()->update(); });
+    connect(&SettingsCache::instance().cardsDisplay(), &CardsDisplaySettings::artVisibilityChanged, this,
             [this] { viewport()->update(); });
 
     // A new search result starts at the top, like the widget-per-card grid did.

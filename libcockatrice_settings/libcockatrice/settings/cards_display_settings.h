@@ -2,6 +2,7 @@
 #define CARDS_DISPLAY_SETTINGS_H
 
 #include "settings_manager.h"
+#include "art_visibility.h"
 
 #include <QString>
 #include <libcockatrice/interfaces/interface_cards_display_settings_provider.h>
@@ -16,6 +17,7 @@ class CardsDisplaySettings : public SettingsManager, public ICardsDisplaySetting
 
 public:
     [[nodiscard]] bool getDisplayCardNames() const override;
+    [[nodiscard]] ArtVisibility getArtVisibility() const;
     [[nodiscard]] bool getRoundCardCorners() const override;
     [[nodiscard]] bool getOverrideAllCardArtWithPersonalPreference() const override;
     [[nodiscard]] bool getBumpSetsWithCardsInDeckToTop() const override;
@@ -39,6 +41,7 @@ public:
     [[nodiscard]] int getCardSearchLanguage() const override;
 
     void setDisplayCardNames(bool _displayCardNames);
+    void setArtVisibility(ArtVisibility visibility);
     void setRoundCardCorners(bool _roundCardCorners);
     void setOverrideAllCardArtWithPersonalPreference(bool _overrideAllCardArt);
     void setBumpSetsWithCardsInDeckToTop(bool _bumpSetsWithCardsInDeckToTop);
@@ -63,6 +66,7 @@ public:
 
 signals:
     void displayCardNamesChanged();
+    void artVisibilityChanged(ArtVisibility visibility);
     void roundCardCornersChanged(bool roundCardCorners);
     void overrideAllCardArtWithPersonalPreferenceChanged(bool _overrideAllCardArtWithPersonalPreference);
     void bumpSetsWithCardsInDeckToTopChanged();

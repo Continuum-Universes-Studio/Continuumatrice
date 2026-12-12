@@ -298,8 +298,10 @@ void MessageLogWidget::logMoveCard(PlayerLogic *player,
                                    CardState *card,
                                    CardZoneLogic *startZone,
                                    int oldX,
+                                   int oldY,
                                    CardZoneLogic *targetZone,
-                                   int newX)
+                                   int newX,
+                                   int newY)
 {
     if (currentContext == MessageContext_Mulligan) {
         return;
@@ -308,10 +310,39 @@ void MessageLogWidget::logMoveCard(PlayerLogic *player,
     QString startZoneName = startZone->getName();
     QString targetZoneName = targetZone->getName();
     bool ownerChanged = startZone->getPlayer() != targetZone->getPlayer();
+    const auto sectionName = [this](int row) {
+        switch (row) {
+            case 0:
+                return tr("Front");
+            case 1:
+                return tr("Support");
+            case 2:
+                return tr("Command");
+            default:
+                return QString();
+        }
+    };
+
+    // Front, Support, and Command are logical rows inside the same Table zone.
+    // Log a cross-section move, but keep ordinary repositioning within one row quiet.
+    if (startZoneName == ZoneNames::TABLE && targetZoneName == ZoneNames::TABLE && !ownerChanged) {
+        if (oldY == newY || oldY < 0 || oldY > 2 || newY < 0 || newY > 2) {
+            return;
+        }
+
+        const QString cardStr = card->getFaceDown() || card->getName().isEmpty()
+                                    ? tr("a card")
+                                    : cardLink(card->getName());
+        appendHtmlServerMessage(tr("%1 moves %2 from the %3 section to the %4 section.")
+                                    .arg(sanitizeHtml(player->getPlayerInfo()->getName()))
+                                    .arg(cardStr)
+                                    .arg(sectionName(oldY))
+                                    .arg(sectionName(newY)));
+        return;
+    }
 
     // do not log if moved within the same zone
-    if ((startZoneName == ZoneNames::TABLE && targetZoneName == ZoneNames::TABLE && !ownerChanged) ||
-        (startZoneName == ZoneNames::HAND && targetZoneName == ZoneNames::HAND) ||
+    if ((startZoneName == ZoneNames::HAND && targetZoneName == ZoneNames::HAND) ||
         (startZoneName == ZoneNames::EXILE && targetZoneName == ZoneNames::EXILE)) {
         return;
     }
@@ -343,7 +374,14 @@ void MessageLogWidget::logMoveCard(PlayerLogic *player,
     std::optional<QString> fourthArg;
     if (targetZoneName == ZoneNames::TABLE) {
         soundEngine->playSound("play_card");
-        if (card->getFaceDown()) {
+        if (newY >= 0 && newY <= 2) {
+            fourthArg = sectionName(newY);
+            if (card->getFaceDown()) {
+                finalStr = tr("%1 puts %2 face down into the %4 section of the battlefield%3.");
+            } else {
+                finalStr = tr("%1 puts %2 into the %4 section of the battlefield%3.");
+            }
+        } else if (card->getFaceDown()) {
             finalStr = tr("%1 puts %2 into play%3 face down.");
         } else {
             finalStr = tr("%1 puts %2 into play%3.");
@@ -804,6 +842,26 @@ void MessageLogWidget::logSetTapped(PlayerLogic *player, CardState *card, bool t
     }
 }
 
+void MessageLogWidget::logSetAttacking(PlayerLogic *player, CardState *card, bool attacking)
+{
+    if (currentContext == MessageContext_MoveCard) {
+        return;
+    }
+
+    const QString playerName = sanitizeHtml(player->getPlayerInfo()->getName());
+    if (!card) {
+        appendHtmlServerMessage((attacking ? tr("%1 marks all their permanents as attacking.")
+                                           : tr("%1 clears the attacking state on all their permanents."))
+                                    .arg(playerName));
+        return;
+    }
+
+    appendHtmlServerMessage((attacking ? tr("%1 declares %2 as an attacker.")
+                                       : tr("%1 removes %2 from attacking."))
+                                .arg(playerName)
+                                .arg(cardLink(card->getName())));
+}
+
 void MessageLogWidget::logShuffle(PlayerLogic *player, CardZoneLogic *zone, int start, int end)
 {
     if (currentContext == MessageContext_Mulligan) {
@@ -914,6 +972,7 @@ void MessageLogWidget::connectToPlayerEventHandler(PlayerEventHandler *playerEve
     connect(playerEventHandler, &PlayerEventHandler::logSetCounter, this, &MessageLogWidget::logSetCounter);
     connect(playerEventHandler, &PlayerEventHandler::logSetCardCounter, this, &MessageLogWidget::logSetCardCounter);
     connect(playerEventHandler, &PlayerEventHandler::logSetTapped, this, &MessageLogWidget::logSetTapped);
+    connect(playerEventHandler, &PlayerEventHandler::logSetAttacking, this, &MessageLogWidget::logSetAttacking);
     connect(playerEventHandler, &PlayerEventHandler::logSetDoesntUntap, this, &MessageLogWidget::logSetDoesntUntap);
     connect(playerEventHandler, &PlayerEventHandler::logSetPT, this, &MessageLogWidget::logSetPT);
     connect(playerEventHandler, &PlayerEventHandler::logSetAnnotation, this, &MessageLogWidget::logSetAnnotation);

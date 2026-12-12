@@ -32,6 +32,7 @@
 #include <libcockatrice/protocol/pb/command_set_card_attr.pb.h>
 #include <libcockatrice/protocol/pb/context_move_card.pb.h>
 #include <libcockatrice/protocol/pb/context_undo_draw.pb.h>
+#include <libcockatrice/utility/counter_limits.h>
 #include <libcockatrice/protocol/pb/event_attach_card.pb.h>
 #include <libcockatrice/protocol/pb/event_change_zone_properties.pb.h>
 #include <libcockatrice/protocol/pb/event_create_arrow.pb.h>
@@ -201,6 +202,8 @@ void PlayerEventHandler::eventSetCardAttr(const Event_SetCardAttr &event,
         }
         if (event.attribute() == AttrTapped) {
             emit logSetTapped(player, nullptr, event.attr_value() == "1");
+        } else if (event.attribute() == AttrAttacking && !context.HasExtension(Context_MoveCard::ext)) {
+            emit logSetAttacking(player, nullptr, event.attr_value() == "1");
         }
     } else {
         CardState *card = zone->getCard(event.card_id());
@@ -237,7 +240,13 @@ void PlayerEventHandler::setCardAttrHelper(const GameEventContext &context,
             break;
         }
         case AttrAttacking: {
-            card->setAttacking(avalue == "1");
+            const bool attacking = avalue == "1";
+            if (card->getAttacking() != attacking) {
+                if (!allCards && !moveCardContext) {
+                    emit logSetAttacking(player, card, attacking);
+                }
+                card->setAttacking(attacking);
+            }
             break;
         }
         case AttrFaceDown: {
@@ -265,7 +274,15 @@ void PlayerEventHandler::setCardAttrHelper(const GameEventContext &context,
             break;
         }
         case AttrDamage:
-            // Damage commands become AttrPT events on the server.
+            {
+                bool damageOk = false;
+                const int delta = avalue.toInt(&damageOk);
+                if (damageOk) {
+                    card->setDamage(static_cast<int>(qBound<qint64>(qint64{0},
+                                                                    static_cast<qint64>(card->getDamage()) + delta,
+                                                                    qint64{MAX_COUNTER_VALUE})));
+                }
+            }
             break;
     }
 }
@@ -358,6 +375,7 @@ void PlayerEventHandler::eventMoveCard(const Event_MoveCard &event, const GameEv
     if (card == nullptr) {
         return;
     }
+    const int logY = card->getGridPoint().y();
     const bool zoneChanged = startZone != targetZone;
     const bool ownerChanged = zoneChanged && startZone->getPlayer() != targetZone->getPlayer();
     emit cardViewRefreshRequested(card, zoneChanged, ownerChanged ? targetZone->getPlayer() : nullptr);
@@ -389,7 +407,7 @@ void PlayerEventHandler::eventMoveCard(const Event_MoveCard &event, const GameEv
     if (context.HasExtension(Context_UndoDraw::ext)) {
         emit logUndoDraw(player, card->getName());
     } else {
-        emit logMoveCard(player, card, startZone, logPosition, targetZone, logX);
+        emit logMoveCard(player, card, startZone, logPosition, logY, targetZone, logX, y);
     }
 
     targetZone->addCard(card, true, x, y);

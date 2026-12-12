@@ -673,8 +673,8 @@ Response::ResponseCode Server_AbstractPlayer::setCardAttrHelper(GameEventStorage
     if (cardId != -1) {
         event.set_card_id(cardId);
     }
-    event.set_attribute(attribute == AttrDamage ? AttrPT : attribute);
-    event.set_attr_value(result.toStdString());
+    event.set_attribute(attribute);
+    event.set_attr_value((attribute == AttrDamage ? attrValue : result).toStdString());
     ges.enqueueGameEvent(event, targetPlayerId);
 
     return Response::RespOk;
@@ -1474,6 +1474,7 @@ Server_AbstractPlayer::cmdDumpZone(const Command_DumpZone &cmd, ResponseContaine
             cardInfo->set_attacking(card->getAttacking());
             cardInfo->set_color(card->getColor().toStdString());
             cardInfo->set_pt(card->getPT().toStdString());
+            cardInfo->set_damage(card->getDamage());
             cardInfo->set_annotation(card->getAnnotation().toStdString());
             cardInfo->set_destroy_on_zone_change(card->getDestroyOnZoneChange());
             cardInfo->set_doesnt_untap(card->getDoesntUntap());
@@ -1586,6 +1587,7 @@ Server_AbstractPlayer::cmdRevealCards(const Command_RevealCards &cmd, ResponseCo
         cardInfo->set_attacking(card->getAttacking());
         cardInfo->set_color(card->getColor().toStdString());
         cardInfo->set_pt(card->getPT().toStdString());
+        cardInfo->set_damage(card->getDamage());
         cardInfo->set_annotation(card->getAnnotation().toStdString());
         cardInfo->set_destroy_on_zone_change(card->getDestroyOnZoneChange());
         cardInfo->set_doesnt_untap(card->getDoesntUntap());

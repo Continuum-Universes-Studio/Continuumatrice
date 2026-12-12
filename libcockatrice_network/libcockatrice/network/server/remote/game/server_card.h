@@ -49,6 +49,7 @@ private:
     bool facedown;
     QString color;
     QString ptString;
+    int damage = 0;
     QString annotation;
     bool destroyOnZoneChange;
     bool doesntUntap;
@@ -193,6 +194,10 @@ public:
     void setPT(const QString &_pt)
     {
         ptString = _pt;
+    }
+    int getDamage() const
+    {
+        return damage;
     }
     void setAnnotation(const QString &_annotation)
     {

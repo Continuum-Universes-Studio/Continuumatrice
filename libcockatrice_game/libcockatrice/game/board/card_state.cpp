@@ -6,12 +6,14 @@
 #include <libcockatrice/card/card_info.h>
 #include <libcockatrice/card/database/card_database_manager.h>
 #include <libcockatrice/card/database/card_database_querier.h>
+#include <libcockatrice/utility/counter_limits.h>
 
 void CardState::resetState(bool keepAnnotations)
 {
     attacking = false;
     counters.clear();
     pt.clear();
+    setDamage(0);
     maxObservedHp = -1;
     hpDamaged = false;
     if (!keepAnnotations) {
@@ -196,6 +198,18 @@ void CardState::setPT(const QString &_pt)
         hpDamaged = false;
     }
     emit ptChanged(pt);
+    emit stateChanged();
+}
+
+void CardState::setDamage(int _damage)
+{
+    _damage = static_cast<int>(
+        qBound<qint64>(qint64{0}, static_cast<qint64>(_damage), qint64{MAX_COUNTER_VALUE}));
+    if (damage == _damage) {
+        return;
+    }
+    damage = _damage;
+    emit damageChanged(damage);
     emit stateChanged();
 }
 

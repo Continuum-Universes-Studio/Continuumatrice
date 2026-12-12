@@ -241,14 +241,17 @@ signals:
                      CardState *card,
                      CardZoneLogic *startZone,
                      int oldX,
+                     int oldY,
                      CardZoneLogic *targetZone,
-                     int newX);
+                     int newX,
+                     int newY);
     void logFlipCard(PlayerLogic *player, QString cardName, bool faceDown);
     void logDestroyCard(PlayerLogic *player, QString cardName);
     void logAttachCard(PlayerLogic *player, QString cardName, PlayerLogic *targetPlayer, QString targetCardName);
     void logUnattachCard(PlayerLogic *player, QString cardName);
     void logSetCardCounter(PlayerLogic *player, QString cardName, int counterId, int value, int oldValue);
     void logSetTapped(PlayerLogic *player, CardState *card, bool tapped);
+    void logSetAttacking(PlayerLogic *player, CardState *card, bool attacking);
     void logSetCounter(PlayerLogic *player, QString counterName, int value, int oldValue);
     void logSetDoesntUntap(PlayerLogic *player, CardState *card, bool doesntUntap);
     void logSetPT(PlayerLogic *player, CardState *card, QString newPT);

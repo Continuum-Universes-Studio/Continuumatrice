@@ -3,6 +3,7 @@
 #include "../../../client/settings/cache_settings.h"
 #include "../../card_localization.h"
 #include "libcockatrice/card/card_info.h"
+#include "libcockatrice/card/element_symbols.h"
 #include "libcockatrice/card/printing/printing_info.h"
 #include "libcockatrice/card/set/card_set.h"
 #include "libcockatrice/settings/cards_display_settings.h"
@@ -94,8 +95,11 @@ void CardInfoTextWidget::setCard(const ExactCard &exactCard)
             continue;
         }
         QString keyText = Mtg::getNicePropertyName(key).toHtmlEscaped() + ":";
-        text +=
-            QString("<tr><td>%1</td><td></td><td>%2</td></tr>").arg(keyText, card->getProperty(key).toHtmlEscaped());
+        QString rawPropertyValue = card->getProperty(key);
+        ContinuumElementSymbols::stripAutoMarkup(rawPropertyValue);
+        QString propertyValue = rawPropertyValue.toHtmlEscaped();
+        propertyValue = ContinuumElementSymbols::renderInlineTokens(propertyValue);
+        text += QString("<tr><td>%1</td><td></td><td>%2</td></tr>").arg(keyText, propertyValue);
     }
 
     auto relatedCards = card->getAllRelatedCards();
@@ -111,7 +115,7 @@ void CardInfoTextWidget::setCard(const ExactCard &exactCard)
     }
 
     text += "</table>";
-    setTexts(text, CardLocalization::displayText(card));
+    setTexts(text, ContinuumElementSymbols::renderInlineTokens(CardLocalization::displayText(card)));
     currentCard = exactCard;
 }
 

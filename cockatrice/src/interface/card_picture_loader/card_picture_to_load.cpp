@@ -111,10 +111,12 @@ void CardPictureToLoad::populateSetUrls()
         if (visibility == QLatin1String("streamer")) {
             properties << QStringLiteral("picurlStreamer");
         } else if (visibility == QLatin1String("canonical")) {
-            properties << QStringLiteral("picurlCanonical") << QStringLiteral("picurl");
+            properties << QStringLiteral("picurlCanonical") << QStringLiteral("picurlStreamer")
+                       << QStringLiteral("picurl");
         } else if (visibility == QLatin1String("mature")) {
             properties << QStringLiteral("picurlLewd") << QStringLiteral("picurlUnveiled")
-                       << QStringLiteral("picurlCanonical") << QStringLiteral("picurl");
+                       << QStringLiteral("picurlCanonical") << QStringLiteral("picurlStreamer")
+                       << QStringLiteral("picurl");
         } else {
             properties << QStringLiteral("picurl");
         }

@@ -137,7 +137,7 @@ QImage CardPictureLoaderLocal::tryLoad(const ExactCard &toLoad) const
     }
     if (visibility == QLatin1String("mature")) {
         for (const QString &tier : {QStringLiteral("lewd"), QStringLiteral("unveiled"),
-                                    QStringLiteral("canonical")}) {
+                                    QStringLiteral("canonical"), QStringLiteral("streamer")}) {
             QImage variant = tryLoadCardImageFromDisk(setName, correctedCardName + QStringLiteral("--") + tier,
                                                       collectorNumber, providerId);
             if (!variant.isNull()) {
@@ -145,10 +145,12 @@ QImage CardPictureLoaderLocal::tryLoad(const ExactCard &toLoad) const
             }
         }
     } else if (visibility == QLatin1String("canonical")) {
-        QImage variant = tryLoadCardImageFromDisk(setName, correctedCardName + QStringLiteral("--canonical"),
-                                                  collectorNumber, providerId);
-        if (!variant.isNull()) {
-            return variant;
+        for (const QString &tier : {QStringLiteral("canonical"), QStringLiteral("streamer")}) {
+            QImage variant = tryLoadCardImageFromDisk(setName, correctedCardName + QStringLiteral("--") + tier,
+                                                      collectorNumber, providerId);
+            if (!variant.isNull()) {
+                return variant;
+            }
         }
     }
     return tryLoadCardImageFromDisk(setName, correctedCardName, collectorNumber, providerId);

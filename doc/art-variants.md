@@ -23,13 +23,15 @@ For an export installed in `pics/CUSTOM`, no URL attributes are needed.
 | Preference | Lookup order |
 | --- | --- |
 | Streamer | Streamer only; show the missing-art state if absent |
-| Canonical | Canonical, then legacy unsuffixed art |
-| Mature | Lewd, Unveiled, Canonical, then legacy unsuffixed art |
+| Canonical | Canonical, Streamer, then legacy unsuffixed art |
+| Mature | Lewd, Unveiled, Canonical, Streamer, then legacy unsuffixed art |
 
 Generic picture providers have no art tier metadata and are not consulted for
 these preferences. An image requested under an earlier preference cannot fill
 the cache entry for the current preference. This keeps a late image download
-from changing what appears after switching to Streamer.
+from changing what appears after switching to Streamer. A card with only a
+Streamer rendering remains visible in Canonical and Mature modes: Streamer
+art also serves as its canonical presentation.
 
 The MSE export template still needs corresponding optional image slots and a
 render loop for each populated tier. This document defines the filenames and

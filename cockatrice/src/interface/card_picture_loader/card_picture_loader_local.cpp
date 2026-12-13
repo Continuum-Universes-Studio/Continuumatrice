@@ -141,6 +141,23 @@ QImage CardPictureLoaderLocal::tryLoad(const ExactCard &toLoad) const
         return tryLoadCardImageFromDisk(setName, correctedCardName + QStringLiteral("--streamer"), collectorNumber,
                                         providerId);
     }
+    const QString selectedTier = setInstance.getProperty(QStringLiteral("artTier")).toLower();
+    // A printing can request a specific art variant. The local visibility policy
+    // still wins when that printing is viewed on another player's client.
+    const bool allowed = visibility == QLatin1String("mature") ||
+                         (visibility == QLatin1String("canonical") &&
+                          (selectedTier == QLatin1String("canonical") || selectedTier == QLatin1String("streamer")));
+    if (allowed && (selectedTier == QLatin1String("canonical") || selectedTier == QLatin1String("streamer") ||
+                    selectedTier == QLatin1String("unveiled") || selectedTier == QLatin1String("lewd"))) {
+        QImage selected = tryLoadCardImageFromDisk(setName, correctedCardName + QStringLiteral("--") + selectedTier,
+                                                  collectorNumber, providerId);
+        if (!selected.isNull()) {
+            return selected;
+        }
+        // A missing selected variant must never be replaced with a more revealing one.
+        return tryLoadCardImageFromDisk(setName, correctedCardName + QStringLiteral("--streamer"), collectorNumber,
+                                        providerId);
+    }
     if (visibility == QLatin1String("mature")) {
         for (const QString &tier : {QStringLiteral("lewd"), QStringLiteral("unveiled"),
                                     QStringLiteral("canonical"), QStringLiteral("streamer")}) {
@@ -158,6 +175,10 @@ QImage CardPictureLoaderLocal::tryLoad(const ExactCard &toLoad) const
                 return variant;
             }
         }
+    }
+    if (!selectedTier.isEmpty()) {
+        // Tiered printings must never fall through to an unlabeled legacy image.
+        return {};
     }
     return tryLoadCardImageFromDisk(setName, correctedCardName, collectorNumber, providerId);
 }

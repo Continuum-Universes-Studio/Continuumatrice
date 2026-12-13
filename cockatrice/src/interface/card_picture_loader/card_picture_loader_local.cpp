@@ -18,6 +18,7 @@
 #include <QSharedPointer>
 #include <QStringList>
 #include <QTimer>
+#include <libcockatrice/settings/cards_display_settings.h>
 #include <libcockatrice/settings/paths_settings.h>
 
 static constexpr int REFRESH_DEBOUNCE_MS = 500;
@@ -33,6 +34,10 @@ CardPictureLoaderLocal::CardPictureLoaderLocal(QObject *parent)
     // Hook up signals to settings
     connect(&SettingsCache::instance().paths(), &PathsSettings::picsPathChanged, this,
             &CardPictureLoaderLocal::picsPathChanged);
+    // A tier switch may follow an export installed while this client was open.
+    // Rescan before the next image request even when a filesystem watcher missed the new files.
+    connect(&SettingsCache::instance().cardsDisplay(), &CardsDisplaySettings::artVisibilityChanged, this,
+            &CardPictureLoaderLocal::refreshIndex);
 }
 
 CardPictureLoaderLocal::CardPictureLoaderLocal(QObject *parent,
@@ -128,9 +133,10 @@ QImage CardPictureLoaderLocal::tryLoad(const ExactCard &toLoad) const
         providerId = setInstance.getUuid();
     }
 
-    qCDebug(CardPictureLoaderLocalLog).nospace()
-        << "[card: " << cardName << " set: " << setName << "]: Attempting to load picture from local";
     const QString visibility = toLoad.getArtVisibilityKey();
+    qCDebug(CardPictureLoaderLocalLog).nospace()
+        << "[card: " << cardName << " set: " << setName << " visibility: " << visibility
+        << "]: Attempting to load picture from local";
     if (visibility == QLatin1String("streamer")) {
         return tryLoadCardImageFromDisk(setName, correctedCardName + QStringLiteral("--streamer"), collectorNumber,
                                         providerId);

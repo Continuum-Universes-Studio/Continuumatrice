@@ -262,6 +262,11 @@ TEST(CardDatabaseTest, Xml4LocalizedDataAndEssenceMigrationRoundTrip)
     PrintingInfo printing(set, LazyPropertiesHash(props));
     SetToPrintingsMap setsInfo;
     setsInfo["TST"].append(printing);
+    QHash<QString, QString> artProps;
+    artProps["num"] = "165";
+    artProps["uuid"] = "cu-art:TST:Lightning Bolt:lewd";
+    artProps["artTier"] = "lewd";
+    setsInfo["TST"].append(PrintingInfo(set, LazyPropertiesHash(artProps)));
 
     CardInfo::UiAttributes attributes = {.tableRow = 1};
     CardInfoPtr card =
@@ -321,6 +326,9 @@ TEST(CardDatabaseTest, Xml4LocalizedDataAndEssenceMigrationRoundTrip)
     ASSERT_FALSE(printings.isEmpty());
     ASSERT_EQ(printings.first().getProperty("manacost"), "1R");
     ASSERT_EQ(printings.first().getProperty("rarity"), "Fixture");
+    ASSERT_EQ(printings.size(), 2);
+    EXPECT_EQ(printings.at(1).getUuid(), "cu-art:TST:Lightning Bolt:lewd");
+    EXPECT_EQ(printings.at(1).getProperty("artTier"), "lewd");
 }
 
 #ifdef Q_OS_UNIX

@@ -153,7 +153,7 @@ void CardDatabaseView::openCustomMenu(QPoint point)
     // add to deck and sideboard options
     QAction *addToDeck = menu.addAction(tr("Add to Deck"));
     QAction *addToSideboard = menu.addAction(tr("Add to Sideboard"));
-    QAction *selectPrinting = menu.addAction(tr("Select Printing"));
+    QAction *selectPrinting = menu.addAction(tr("Select Printing or Art"));
 
     connect(addToDeck, &QAction::triggered, this, [this, card] { emit cardAdded(card->getName(), DECK_ZONE_MAIN); });
     connect(addToSideboard, &QAction::triggered, this,

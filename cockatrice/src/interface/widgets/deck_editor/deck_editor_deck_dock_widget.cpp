@@ -898,7 +898,7 @@ void DeckEditorDeckDockWidget::decklistCustomMenu(QPoint point)
         menu.addSeparator();
     }
 
-    QAction *selectPrinting = menu.addAction(tr("Select Printing"));
+    QAction *selectPrinting = menu.addAction(tr("Select Printing or Art"));
     connect(selectPrinting, &QAction::triggered, deckEditor, &AbstractTabDeckEditor::showPrintingSelector);
 
     menu.exec(deckView->mapToGlobal(point));

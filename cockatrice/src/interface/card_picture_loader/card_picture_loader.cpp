@@ -488,6 +488,7 @@ bool CardPictureLoader::hasLocalOverrides(const ExactCard &card)
 void CardPictureLoader::clearPixmapCache()
 {
     QPixmapCache::clear();
+    getInstance().failedAt.clear();
 }
 
 void CardPictureLoader::clearNetworkCache()

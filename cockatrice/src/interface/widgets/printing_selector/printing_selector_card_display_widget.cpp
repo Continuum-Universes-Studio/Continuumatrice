@@ -55,6 +55,10 @@ PrintingSelectorCardDisplayWidget::PrintingSelectorCardDisplayWidget(QWidget *pa
 
     // Create the widget to display the set name and collector's number
     QString combinedSetName = QString(set->getLongName() + " (" + set->getShortName() + ")");
+    const QString artTier = rootCard.getPrinting().getProperty(QStringLiteral("artTier"));
+    if (!artTier.isEmpty()) {
+        combinedSetName += QStringLiteral(" · ") + artTier;
+    }
     setNameAndCollectorsNumberDisplayWidget =
         new SetNameAndCollectorsNumberDisplayWidget(this, combinedSetName, rootCard.getPrinting().getProperty("num"));
 

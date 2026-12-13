@@ -53,7 +53,7 @@ void DeckEditorPrintingSelectorDockWidget::createPrintingSelectorDock()
 
 void DeckEditorPrintingSelectorDockWidget::retranslateUi()
 {
-    setWindowTitle(tr("Printing Selector"));
+    setWindowTitle(tr("Printing & Art Selector"));
 }
 
 void DeckEditorPrintingSelectorDockWidget::setVisibleWidget(bool overridePrintings)

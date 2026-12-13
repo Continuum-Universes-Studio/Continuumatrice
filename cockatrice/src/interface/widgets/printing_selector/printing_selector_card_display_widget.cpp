@@ -57,7 +57,7 @@ PrintingSelectorCardDisplayWidget::PrintingSelectorCardDisplayWidget(QWidget *pa
     QString combinedSetName = QString(set->getLongName() + " (" + set->getShortName() + ")");
     const QString artTier = rootCard.getPrinting().getProperty(QStringLiteral("artTier"));
     if (!artTier.isEmpty()) {
-        combinedSetName += QStringLiteral(" · ") + artTier;
+        combinedSetName += QStringLiteral(" · ") + artTier.left(1).toUpper() + artTier.mid(1);
     }
     setNameAndCollectorsNumberDisplayWidget =
         new SetNameAndCollectorsNumberDisplayWidget(this, combinedSetName, rootCard.getPrinting().getProperty("num"));

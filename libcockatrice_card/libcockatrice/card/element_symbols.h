@@ -1,6 +1,8 @@
 #ifndef CONTINUUM_ELEMENT_SYMBOLS_H
 #define CONTINUUM_ELEMENT_SYMBOLS_H
 
+#include <QDir>
+#include <QFileInfo>
 #include <QList>
 #include <QRegularExpression>
 #include <QString>
@@ -82,6 +84,21 @@ inline const Symbol *find(const QString &token)
 
 inline QString imageResource(const Symbol &symbol)
 {
+    const QString stem = symbol.imageName.left(symbol.imageName.lastIndexOf(QLatin1Char('.')));
+    // Search each theme root in priority order, before falling back to the
+    // bundled resources. A user theme's PNG must beat a bundled SVG.
+    for (const QString &root : QDir::searchPaths(QStringLiteral("theme"))) {
+        const QString base = QDir(root).filePath(QStringLiteral("icons/elements/") + stem);
+        for (const QString &extension : {QStringLiteral(".svg"), QStringLiteral(".png")}) {
+            if (QFileInfo::exists(base + extension)) {
+                return base + extension;
+            }
+        }
+    }
+    const QString bundledSvg = QStringLiteral(":/resources/icons/elements/") + stem + QStringLiteral(".svg");
+    if (QFileInfo::exists(bundledSvg)) {
+        return bundledSvg;
+    }
     return QStringLiteral(":/resources/icons/elements/") + symbol.imageName;
 }
 

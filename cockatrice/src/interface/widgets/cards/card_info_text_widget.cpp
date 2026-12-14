@@ -2,6 +2,7 @@
 
 #include "../../../client/settings/cache_settings.h"
 #include "../../card_localization.h"
+#include "../../element_symbol_image.h"
 #include "libcockatrice/card/card_info.h"
 #include "libcockatrice/card/element_symbols.h"
 #include "libcockatrice/card/printing/printing_info.h"
@@ -9,6 +10,7 @@
 #include "libcockatrice/settings/cards_display_settings.h"
 
 #include <QGridLayout>
+#include <QImage>
 #include <QLabel>
 #include <QList>
 #include <QScrollArea>
@@ -17,6 +19,9 @@
 #include <QSize>
 #include <QStringList>
 #include <QTextEdit>
+#include <QTextDocument>
+#include <QUrl>
+#include <QVariant>
 #include <QWidget>
 #include <libcockatrice/card/game_specific_terms.h>
 #include <libcockatrice/card/relation/card_relation.h>
@@ -26,12 +31,25 @@
 
 CardInfoTextWidget::CardInfoTextWidget(QWidget *parent) : QFrame(parent)
 {
+    // Both QLabel and QTextEdit use QTextDocument for inline images. Supply
+    // decoded images directly so SVGs work without an image-format plugin.
+    const QTextDocument::ResourceProvider elementImage = [](const QUrl &url) -> QVariant {
+        const QString path = url.toString(QUrl::FullyDecoded);
+        for (const auto &symbol : ContinuumElementSymbols::all()) {
+            if (path == ContinuumElementSymbols::imageResource(symbol)) {
+                return ContinuumElementSymbolImage::load(path);
+            }
+        }
+        return {};
+    };
     propsLabel = new QLabel;
+    propsLabel->setResourceProvider(elementImage);
     propsLabel->setOpenExternalLinks(false);
     propsLabel->setWordWrap(true);
     connect(propsLabel, SIGNAL(linkActivated(const QString &)), this, SIGNAL(linkActivated(const QString &)));
 
     textLabel = new QTextEdit();
+    textLabel->document()->setResourceProvider(elementImage);
     textLabel->setReadOnly(true);
     textLabel->setMinimumSize(35, 35);
 

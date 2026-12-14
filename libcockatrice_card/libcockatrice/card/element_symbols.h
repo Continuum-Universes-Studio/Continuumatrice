@@ -21,21 +21,21 @@ struct Symbol
 inline const QList<Symbol> &all()
 {
     static const QList<Symbol> symbols{
-        {QStringLiteral("#BIO"), QLatin1Char('B'), QStringLiteral("bio.png")},
-        {QStringLiteral("#CRYO"), QLatin1Char('C'), QStringLiteral("cryo.png")},
-        {QStringLiteral("#LIGHT"), QLatin1Char('L'), QStringLiteral("light.png")},
-        {QStringLiteral("#ELECTRIC"), QLatin1Char('Z'), QStringLiteral("electric.png")},
-        {QStringLiteral("#ENERGY"), QLatin1Char('E'), QStringLiteral("energy.png")},
-        {QStringLiteral("#ION"), QLatin1Char('I'), QStringLiteral("ion.png")},
-        {QStringLiteral("#MAGNETIC"), QLatin1Char('M'), QStringLiteral("magnetic.png")},
-        {QStringLiteral("#OMEGA"), QChar(0x03A9), QStringLiteral("omega.png")},
-        {QStringLiteral("#OMNI"), QLatin1Char('O'), QStringLiteral("omni.png")},
-        {QStringLiteral("#PHYSICAL"), QLatin1Char('P'), QStringLiteral("physical.png")},
-        {QStringLiteral("#PSIONIC"), QLatin1Char('S'), QStringLiteral("psionic.png")},
-        {QStringLiteral("#THERMAL"), QLatin1Char('T'), QStringLiteral("thermal.png")},
-        {QStringLiteral("#ELDRITCH"), QLatin1Char('Q'), QStringLiteral("eldritch.png")},
-        {QStringLiteral("#VOID"), QLatin1Char('V'), QStringLiteral("void.png")},
-        {QStringLiteral("#DARKNESS"), QLatin1Char('D'), QStringLiteral("darkness.png")},
+        {QStringLiteral("#BIO"), QLatin1Char('B'), QStringLiteral("bio.svg")},
+        {QStringLiteral("#CRYO"), QLatin1Char('C'), QStringLiteral("cryo.svg")},
+        {QStringLiteral("#LIGHT"), QLatin1Char('L'), QStringLiteral("light.svg")},
+        {QStringLiteral("#ELECTRIC"), QLatin1Char('Z'), QStringLiteral("electric.svg")},
+        {QStringLiteral("#ENERGY"), QLatin1Char('E'), QStringLiteral("energy.svg")},
+        {QStringLiteral("#ION"), QLatin1Char('I'), QStringLiteral("ion.svg")},
+        {QStringLiteral("#MAGNETIC"), QLatin1Char('M'), QStringLiteral("magnetic.svg")},
+        {QStringLiteral("#OMEGA"), QChar(0x03A9), QStringLiteral("omega.svg")},
+        {QStringLiteral("#OMNI"), QLatin1Char('O'), QStringLiteral("omni.svg")},
+        {QStringLiteral("#PHYSICAL"), QLatin1Char('P'), QStringLiteral("physical.svg")},
+        {QStringLiteral("#PSIONIC"), QLatin1Char('S'), QStringLiteral("psionic.svg")},
+        {QStringLiteral("#THERMAL"), QLatin1Char('T'), QStringLiteral("thermal.svg")},
+        {QStringLiteral("#ELDRITCH"), QLatin1Char('Q'), QStringLiteral("eldritch.svg")},
+        {QStringLiteral("#VOID"), QLatin1Char('V'), QStringLiteral("void.svg")},
+        {QStringLiteral("#DARKNESS"), QLatin1Char('D'), QStringLiteral("darkness.svg")},
     };
     return symbols;
 }
@@ -84,20 +84,12 @@ inline const Symbol *find(const QString &token)
 
 inline QString imageResource(const Symbol &symbol)
 {
-    const QString stem = symbol.imageName.left(symbol.imageName.lastIndexOf(QLatin1Char('.')));
-    // Search each theme root in priority order, before falling back to the
-    // bundled resources. A user theme's PNG must beat a bundled SVG.
+    // Theme-specific vectors take priority over the bundled vectors.
     for (const QString &root : QDir::searchPaths(QStringLiteral("theme"))) {
-        const QString base = QDir(root).filePath(QStringLiteral("icons/elements/") + stem);
-        for (const QString &extension : {QStringLiteral(".svg"), QStringLiteral(".png")}) {
-            if (QFileInfo::exists(base + extension)) {
-                return base + extension;
-            }
+        const QString path = QDir(root).filePath(QStringLiteral("icons/elements/") + symbol.imageName);
+        if (QFileInfo::exists(path)) {
+            return path;
         }
-    }
-    const QString bundledSvg = QStringLiteral(":/resources/icons/elements/") + stem + QStringLiteral(".svg");
-    if (QFileInfo::exists(bundledSvg)) {
-        return bundledSvg;
     }
     return QStringLiteral(":/resources/icons/elements/") + symbol.imageName;
 }

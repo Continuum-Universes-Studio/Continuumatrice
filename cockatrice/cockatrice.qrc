@@ -75,21 +75,21 @@
         <file>resources/icons/essence/D.svg</file>
         <file>resources/icons/essence/N.svg</file>
 
-        <file>resources/icons/elements/bio.png</file>
-        <file>resources/icons/elements/cryo.png</file>
-        <file>resources/icons/elements/light.png</file>
-        <file>resources/icons/elements/electric.png</file>
-        <file>resources/icons/elements/energy.png</file>
-        <file>resources/icons/elements/ion.png</file>
-        <file>resources/icons/elements/magnetic.png</file>
-        <file>resources/icons/elements/omega.png</file>
-        <file>resources/icons/elements/omni.png</file>
-        <file>resources/icons/elements/physical.png</file>
-        <file>resources/icons/elements/psionic.png</file>
-        <file>resources/icons/elements/thermal.png</file>
-        <file>resources/icons/elements/eldritch.png</file>
-        <file>resources/icons/elements/void.png</file>
-        <file>resources/icons/elements/darkness.png</file>
+        <file>resources/icons/elements/bio.svg</file>
+        <file>resources/icons/elements/cryo.svg</file>
+        <file>resources/icons/elements/light.svg</file>
+        <file>resources/icons/elements/electric.svg</file>
+        <file>resources/icons/elements/energy.svg</file>
+        <file>resources/icons/elements/ion.svg</file>
+        <file>resources/icons/elements/magnetic.svg</file>
+        <file>resources/icons/elements/omega.svg</file>
+        <file>resources/icons/elements/omni.svg</file>
+        <file>resources/icons/elements/physical.svg</file>
+        <file>resources/icons/elements/psionic.svg</file>
+        <file>resources/icons/elements/thermal.svg</file>
+        <file>resources/icons/elements/eldritch.svg</file>
+        <file>resources/icons/elements/void.svg</file>
+        <file>resources/icons/elements/darkness.svg</file>
 
         <file>resources/backgrounds/home.jpg</file>
         <file>resources/backgrounds/home-dark.jpg</file>

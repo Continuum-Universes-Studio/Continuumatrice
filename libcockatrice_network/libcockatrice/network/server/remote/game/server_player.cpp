@@ -62,6 +62,7 @@
 #include <libcockatrice/utility/zone_names.h>
 #include <qalgorithms.h>
 #include <string>
+#include <utility>
 
 class Server_AbstractUserInterface;
 
@@ -112,13 +113,18 @@ void Server_Player::setupZones()
 
     addCounter(new Server_Counter(0, "life", makeColor(255, 255, 255), 25, game->getStartingLifeTotal()));
     // Continuum Universes CCG: every player has an independent sixteen-type
-    // Essence pool. It starts at zero and can change without drawing lands.
-    // These counters are the authoritative game-state source: the existing
-    // counter protocol automatically handles spectators, replays and reconnect.
-    // Stable ids 1..16 follow EssenceCounter::symbols(): M,S,O,G,E,A,Q,C,J,B,R,L,V,T,D,N.
+    // Essence pool. All three balances per type are authoritative and use
+    // the counter protocol for spectators, replays and reconnects.
+    // Available: 1..16, Well: 17..32, temporary: 33..48.
     int essenceId = 1;
     for (const QChar code : EssenceCounter::symbols()) {
         addCounter(new Server_Counter(essenceId++, EssenceCounter::name(code), makeColor(168, 172, 189), 18, 0));
+    }
+    for (const QChar code : EssenceCounter::symbols()) {
+        addCounter(new Server_Counter(essenceId++, EssenceCounter::wellName(code), makeColor(168, 172, 189), 18, 0));
+    }
+    for (const QChar code : EssenceCounter::symbols()) {
+        addCounter(new Server_Counter(essenceId++, EssenceCounter::temporaryName(code), makeColor(168, 172, 189), 18, 0));
     }
 
     // ------------------------------------------------------------------
@@ -483,13 +489,13 @@ Server_Player::cmdIncCounter(const Command_IncCounter &cmd, ResponseContainer & 
         return Response::RespNameNotFound;
     }
 
-    const int oldValue = c->getCount();
-    // Essence is an available-resource balance, never a debt counter.
-    // Leave ordinary player counters unchanged.
-    (void)c->incrementCount(cmd.delta());
-    if (EssenceCounter::isEssenceCounter(c->getName()) && c->getCount() < 0) {
-        (void)c->setCount(EssenceCounter::clampBalance(c->getCount()));
+    if (EssenceCounter::poolKind(c->getName()) != EssenceCounter::PoolKind::None) {
+        changeEssenceCounter(c, cmd.delta(), false, ges);
+        return Response::RespOk;
     }
+
+    const int oldValue = c->getCount();
+    (void)c->incrementCount(cmd.delta());
     const bool didChange = c->getCount() != oldValue;
     if (didChange) {
         Event_SetCounter event;
@@ -514,7 +520,7 @@ Server_Player::cmdCreateCounter(const Command_CreateCounter &cmd, ResponseContai
     const QString requestedName = nameFromStdString(cmd.counter_name());
     // The canonical pool is unique, present for every player, and may not
     // be forged or replaced using a generic "create counter" command.
-    if (EssenceCounter::isEssenceCounter(requestedName)) {
+    if (EssenceCounter::poolKind(requestedName) != EssenceCounter::PoolKind::None) {
         return Response::RespContextError;
     }
     auto *c = new Server_Counter(newCounterId(), requestedName, cmd.counter_color(), cmd.radius(), cmd.value());
@@ -548,8 +554,11 @@ Server_Player::cmdSetCounter(const Command_SetCounter &cmd, ResponseContainer & 
         return Response::RespNameNotFound;
     }
 
-    const int newValue =
-        EssenceCounter::isEssenceCounter(c->getName()) ? EssenceCounter::clampBalance(cmd.value()) : cmd.value();
+    if (EssenceCounter::poolKind(c->getName()) != EssenceCounter::PoolKind::None) {
+        changeEssenceCounter(c, cmd.value(), true, ges);
+        return Response::RespOk;
+    }
+    const int newValue = cmd.value();
     const bool didChange = c->setCount(newValue);
     if (didChange) {
         Event_SetCounter event;
@@ -577,7 +586,7 @@ Server_Player::cmdDelCounter(const Command_DelCounter &cmd, ResponseContainer & 
         return Response::RespNameNotFound;
     }
     // Canonical Essence counters are permanent for the duration of a match.
-    if (EssenceCounter::isEssenceCounter(counter->getName())) {
+    if (EssenceCounter::poolKind(counter->getName()) != EssenceCounter::PoolKind::None) {
         return Response::RespContextError;
     }
     counters.remove(counterId);
@@ -591,7 +600,7 @@ Server_Player::cmdDelCounter(const Command_DelCounter &cmd, ResponseContainer & 
 }
 
 Response::ResponseCode
-Server_Player::cmdNextTurn(const Command_NextTurn & /*cmd*/, ResponseContainer & /*rc*/, GameEventStorage & /*ges*/)
+Server_Player::cmdNextTurn(const Command_NextTurn & /*cmd*/, ResponseContainer & /*rc*/, GameEventStorage &ges)
 {
     if (!game->getGameStarted()) {
         return Response::RespGameNotStarted;
@@ -601,8 +610,101 @@ Server_Player::cmdNextTurn(const Command_NextTurn & /*cmd*/, ResponseContainer &
         return Response::RespContextError;
     }
 
+    // The first NextTurn starts the match; there is no previous turn to pass.
+    const bool passingTurn = game->getActivePlayer() != -1;
     game->nextTurn();
+    if (passingTurn) {
+        for (auto *participant : game->getPlayers()) {
+            auto *player = qobject_cast<Server_Player *>(participant);
+            if (player) {
+                player->refreshEssence(ges);
+            }
+        }
+    }
     return Response::RespOk;
+}
+
+void Server_Player::changeEssenceCounter(Server_Counter *counter, int value, bool absolute, GameEventStorage &ges)
+{
+    const QChar code = EssenceCounter::poolCode(counter->getName());
+    const int index = EssenceCounter::symbols().indexOf(code);
+    if (index < 0) {
+        return;
+    }
+    Server_Counter *available = counters.value(1 + index, nullptr);
+    Server_Counter *well = counters.value(17 + index, nullptr);
+    Server_Counter *temporary = counters.value(33 + index, nullptr);
+    if (!available || !well || !temporary) {
+        return;
+    }
+    EssenceCounter::Pool pool{well->getCount(), available->getCount(), temporary->getCount()};
+    switch (EssenceCounter::poolKind(counter->getName())) {
+    case EssenceCounter::PoolKind::Available:
+        if (absolute) {
+            pool.setAvailable(value);
+        } else if (value < 0) {
+            pool.spend(static_cast<int>(std::min<qint64>(-static_cast<qint64>(value),
+                                                       std::numeric_limits<int>::max())));
+        } else {
+            pool.grantPermanent(value);
+        }
+        break;
+    case EssenceCounter::PoolKind::Well:
+        if (absolute) {
+            pool.setWell(value);
+        } else if (value >= 0) {
+            pool.grantPermanent(value);
+        } else {
+            pool.setWell(static_cast<int>(std::max<qint64>(0, static_cast<qint64>(pool.well) + value)));
+        }
+        break;
+    case EssenceCounter::PoolKind::Temporary:
+        if (absolute) {
+            pool.setTemporary(value);
+        } else if (value >= 0) {
+            pool.grantTemporary(value);
+        } else {
+            pool.setTemporary(static_cast<int>(std::max<qint64>(0, static_cast<qint64>(pool.temporary) + value)));
+        }
+        break;
+    case EssenceCounter::PoolKind::None:
+        return;
+    }
+    for (auto [item, next] : {std::pair{well, pool.well}, std::pair{temporary, pool.temporary},
+                              std::pair{available, pool.available}}) {
+        if (item->setCount(next)) {
+            Event_SetCounter event;
+            event.set_counter_id(item->getId());
+            event.set_value(next);
+            ges.enqueueGameEvent(event, playerId);
+        }
+    }
+}
+
+void Server_Player::refreshEssence(GameEventStorage &ges)
+{
+    for (int i = 0; i < EssenceCounter::symbols().size(); ++i) {
+        Server_Counter *available = counters.value(1 + i, nullptr);
+        Server_Counter *well = counters.value(17 + i, nullptr);
+        Server_Counter *temporary = counters.value(33 + i, nullptr);
+        if (!available || !well || !temporary) {
+            continue;
+        }
+        EssenceCounter::Pool pool{well->getCount(), available->getCount(), temporary->getCount()};
+        pool.refresh();
+        if (temporary->setCount(pool.temporary)) {
+            Event_SetCounter event;
+            event.set_counter_id(temporary->getId());
+            event.set_value(0);
+            ges.enqueueGameEvent(event, playerId);
+        }
+        if (available->setCount(pool.available)) {
+            Event_SetCounter event;
+            event.set_counter_id(available->getId());
+            event.set_value(available->getCount());
+            ges.enqueueGameEvent(event, playerId);
+        }
+    }
 }
 
 Response::ResponseCode Server_Player::cmdSetActivePhase(const Command_SetActivePhase &cmd,

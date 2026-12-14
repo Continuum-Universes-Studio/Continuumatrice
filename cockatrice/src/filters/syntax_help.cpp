@@ -50,7 +50,7 @@ static QTextBrowser *createBrowser(const QString &helpFile)
     browser->setParent(nullptr, Qt::Window | Qt::WindowTitleHint | Qt::WindowSystemMenuHint |
                                     Qt::WindowMinMaxButtonsHint | Qt::WindowCloseButtonHint |
                                     Qt::WindowFullscreenButtonHint);
-    browser->setWindowTitle("Search Help");
+    browser->setWindowTitle(QObject::tr("Search help"));
     browser->setReadOnly(true);
     browser->setMinimumSize({500, 600});
 
@@ -72,6 +72,10 @@ static QTextBrowser *createBrowser(const QString &helpFile)
 QTextBrowser *createSearchSyntaxHelpWindow(QLineEdit *lineEdit)
 {
     auto browser = createBrowser("theme:help/search.md");
+    if (!browser) {
+        return nullptr;
+    }
+    browser->setWindowTitle(QObject::tr("Card search help"));
     QObject::connect(browser, &QTextBrowser::anchorClicked,
                      [lineEdit](const QUrl &link) { lineEdit->setText(link.fragment()); });
     QObject::connect(lineEdit, &QObject::destroyed, browser, &QTextBrowser::close);
@@ -87,6 +91,9 @@ QTextBrowser *createSearchSyntaxHelpWindow(QLineEdit *lineEdit)
 QTextBrowser *createDeckSearchSyntaxHelpWindow(QLineEdit *lineEdit)
 {
     auto browser = createBrowser("theme:help/deck_search.md");
+    if (!browser) {
+        return nullptr;
+    }
     QObject::connect(browser, &QTextBrowser::anchorClicked, [lineEdit](const QUrl &link) {
         if (link.fragment() == "cardSearchSyntaxHelp") {
             createSearchSyntaxHelpWindow(lineEdit);

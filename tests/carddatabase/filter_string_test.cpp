@@ -153,6 +153,19 @@ TEST_F(CardQuery, ContinuumKeywordQueriesMatchIndividualValuesAndIgnoreMissingVa
     EXPECT_TRUE(FilterString("type:Action keyword:Flight keyword:Shielding").check(keyworded));
     EXPECT_FALSE(FilterString("type:Action keyword:Flight keyword:Shielding").check(noKeywords));
 }
+
+TEST_F(CardQuery, HelpExamplesSearchNativeEssenceFields)
+{
+    auto card = CardInfo::newInstance("Bloodstone Action", "Gain Essence", false,
+                                     {{"type", "Action"}, {"essence", "GQ"},
+                                      {"essencecost", "{G}{Q}"}, {"essencevalue", "4"}}, {}, {}, {}, {});
+    EXPECT_TRUE(FilterString("essence:G").check(card));
+    EXPECT_TRUE(FilterString("essence:Q").check(card));
+    EXPECT_TRUE(FilterString("essencecost:{G}").check(card));
+    EXPECT_TRUE(FilterString("essencevalue>=3").check(card));
+    EXPECT_TRUE(FilterString("type:Action (essence:G OR essence:Q)").check(card));
+    EXPECT_FALSE(FilterString("essencevalue<4").check(card));
+}
 QUERY(ColorSpaceAfterColon, cat, "c: g", true)
 QUERY(ColorSpaceBeforeOperator, cat, "c !g", true)
 QUERY(SetSpaceAfterColon, cat, "set: cat", true)
@@ -392,10 +405,13 @@ TEST_F(SetQuery, ComparisonMatchesByReleaseDate)
 TEST_F(SetQuery, RarityIsCaseInsensitiveAndMissingRarityDoesNotMatch)
 {
     const CardData capitalizedRarity = newCardWithRarity("Fixture");
+    const CardData multiwordRarity = newCardWithRarity("Mega Rare");
     const CardData missingRarity = newCardWithRarity("");
 
     EXPECT_TRUE(FilterString("r:fixture").check(capitalizedRarity));
     EXPECT_TRUE(FilterString("r:Fixture").check(capitalizedRarity));
+    EXPECT_TRUE(FilterString("r:\"Mega Rare\"").check(multiwordRarity));
+    EXPECT_FALSE(FilterString("r:rare").check(multiwordRarity));
     EXPECT_FALSE(FilterString("r:fixture").check(missingRarity));
 }
 

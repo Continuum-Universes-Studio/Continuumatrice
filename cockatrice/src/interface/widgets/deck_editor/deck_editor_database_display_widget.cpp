@@ -38,10 +38,12 @@ DeckEditorDatabaseDisplayWidget::DeckEditorDatabaseDisplayWidget(QWidget *parent
 
     searchEdit = new SearchLineEdit();
     searchEdit->setObjectName("searchEdit");
-    searchEdit->setPlaceholderText(tr("Search by card name (or search expressions)"));
+    searchEdit->setPlaceholderText(tr("Name or search, e.g. keyword:Ward"));
     searchEdit->setClearButtonEnabled(true);
     searchEdit->addAction(loadThemedIcon(QStringLiteral("icons/search")), QLineEdit::LeadingPosition);
     auto help = searchEdit->addAction(loadThemedIcon(QStringLiteral("icons/info")), QLineEdit::TrailingPosition);
+    help->setText(tr("Help"));
+    help->setToolTip(tr("Card search syntax and clickable examples"));
 
     setFocusProxy(searchEdit);
     setFocusPolicy(Qt::ClickFocus);
@@ -96,6 +98,10 @@ DeckEditorDatabaseDisplayWidget::DeckEditorDatabaseDisplayWidget(QWidget *parent
     searchLayout = new QHBoxLayout;
     searchLayout->setObjectName("searchLayout");
     searchLayout->addWidget(searchEdit);
+    auto *searchHelpButton = new QToolButton(this);
+    searchHelpButton->setDefaultAction(help);
+    searchHelpButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    searchLayout->addWidget(searchHelpButton);
     searchLayout->addWidget(tbAddCard);
     searchLayout->addWidget(tbAddCardToSideboard);
 

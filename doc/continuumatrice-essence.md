@@ -6,7 +6,7 @@ Continuumatrice uses **Essence** for card resources, not Magic: The Gathering ma
 M S O G E A Q C J B R L V T D N
 ```
 
-These are **16 distinct symbols**. `N` is explicitly **colorless Essence**. The non-colorless codes use the existing MSE gemstone mappings (including **J = Jasper**), but the client does not assign their final artwork, gameplay rules or resource behavior. **D replaces the former P code**; legacy card data using P is normalized to D. Do not infer anything from similarly named MTG mana letters. All Essence codes are uppercase.
+These are **16 distinct symbols**. **G = Bloodstone**, **Q = Sunstone**, **J = Jasper**, and `N` is explicitly **colorless Essence**. The remaining non-colorless codes use the existing MSE gemstone mappings. **D replaces the former P code**; legacy card data using P is normalized to D. Do not infer anything from similarly named MTG mana letters. All Essence codes are uppercase.
 
 ## Native Continuumatrice XML v4
 
@@ -77,7 +77,7 @@ The bundled icon formerly stored as P is now exposed under D. **J = Jasper** (ma
 - Search filters: filter for specific Essence codes, or `colorless` meaning `N`. An empty identity is not automatically `N`.
 - Analytics: counts all 16 Essence cost symbols. Production counts only literal `Add {M}`-style grants to avoid guessing any resource rules.
 
-Hybrid, phyrexian, and other MTG-specific mana-cost syntax are **not** introduced as Essence mechanics. Nor is automatic calculation of resource costs, card affordability, or game turn rules included.
+Hybrid, phyrexian, and other MTG-specific mana-cost syntax are **not** introduced as Essence mechanics. Automatic calculation of resource costs and card affordability is not included. Match Well counters, temporary Essence, and turn refresh are described in [Match Essence pools](continuumatrice-match-essence.md).
 
 ## Compact Essence filter UI
 

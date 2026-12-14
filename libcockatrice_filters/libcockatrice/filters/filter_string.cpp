@@ -58,7 +58,7 @@ AttackQuery <- ([Aa] 'ttack' / [Aa] 'tk') ws? NumericExpression
 ArmorQuery <- ([Aa] 'rmor' / [Aa] 'rmour') ws? NumericExpression
 HPQuery <- ([Hh] [Pp] / [Hh] 'ealth') ws? NumericExpression
 
-RarityQuery <- [rR] ws? ':' ws? Rarity
+RarityQuery <- [rR] ws? ':' ws? (Rarity / String)
 Rarity <- [Cc] 'ommon'? / [Uu] 'ncommon'? / [Rr] 'are'? / [Mm] 'ythic'? / [Ss] 'pecial'? / [a-zA-Z] [a-z]*
 
 FormatQuery <- 'f' ws? ':' ws? Format / Legality ws? ':' ws? Format

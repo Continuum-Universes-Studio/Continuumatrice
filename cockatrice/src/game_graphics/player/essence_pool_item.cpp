@@ -34,7 +34,7 @@ EssencePoolItem::EssencePoolItem(PlayerLogic *_player, QGraphicsItem *parent)
     for (CounterState *state : player->getCounters()) {
         attachCounter(state);
     }
-    setToolTip(tr("Essence pool — left click +1, right click -1, Shift+left to set"));
+    setToolTip(tr("Left: add Well | Ctrl+Left: temporary | Right: spend | Shift+Left: set Well"));
 }
 
 QRectF EssencePoolItem::boundingRect() const
@@ -47,11 +47,16 @@ void EssencePoolItem::attachCounter(CounterState *state)
     if (!state) {
         return;
     }
-    const QChar code = EssenceCounter::codeFromName(state->getName());
+    const QChar code = EssenceCounter::poolCode(state->getName());
     if (code.isNull()) {
         return;
     }
-    counters.insert(code, state);
+    switch (EssenceCounter::poolKind(state->getName())) {
+    case EssenceCounter::PoolKind::Available: counters.insert(code, state); break;
+    case EssenceCounter::PoolKind::Well: wellCounters.insert(code, state); break;
+    case EssenceCounter::PoolKind::Temporary: temporaryCounters.insert(code, state); break;
+    case EssenceCounter::PoolKind::None: return;
+    }
     connect(state, &CounterState::valueChanged, this, [this](int, int, bool) { update(); });
     update();
 }
@@ -65,11 +70,22 @@ void EssencePoolItem::detachCounter(int id)
             ++it;
         }
     }
+    for (auto *pool : {&wellCounters, &temporaryCounters}) {
+        for (auto it = pool->begin(); it != pool->end();) {
+            if (it.value() && it.value()->getId() == id) {
+                it = pool->erase(it);
+            } else {
+                ++it;
+            }
+        }
+    }
     update();
 }
 
-CounterState *EssencePoolItem::stateFor(QChar code) const
+CounterState *EssencePoolItem::stateFor(QChar code, EssenceCounter::PoolKind kind) const
 {
+    if (kind == EssenceCounter::PoolKind::Well) return wellCounters.value(code).data();
+    if (kind == EssenceCounter::PoolKind::Temporary) return temporaryCounters.value(code).data();
     return counters.value(code).data();
 }
 
@@ -106,7 +122,7 @@ void EssencePoolItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *,
 
     QFont countFont = painter->font();
     countFont.setBold(true);
-    countFont.setPixelSize(14);
+    countFont.setPixelSize(12);
     painter->setFont(countFont);
 
     const QString &codes = EssenceCounter::symbols();
@@ -133,8 +149,13 @@ void EssencePoolItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *,
         CounterState *state = stateFor(code);
         const int count = state ? state->getValue() : 0;
         painter->setPen(count > 0 ? QColor(255, 244, 191) : QColor(178, 182, 200));
-        painter->drawText(QRectF(x, y + 33, CellWidth - 3, 18),
-                          Qt::AlignCenter, QString::number(count));
+        const CounterState *well = stateFor(code, EssenceCounter::PoolKind::Well);
+        const CounterState *temporary = stateFor(code, EssenceCounter::PoolKind::Temporary);
+        const int capacity = well ? well->getValue() : 0;
+        const int bonus = temporary ? temporary->getValue() : 0;
+        const QString label = QStringLiteral("%1/%2%3").arg(count).arg(capacity).arg(
+            bonus ? QStringLiteral("+%1").arg(bonus) : QString());
+        painter->drawText(QRectF(x, y + 33, CellWidth - 3, 18), Qt::AlignCenter, label);
     }
 
     painter->restore();
@@ -143,28 +164,35 @@ void EssencePoolItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *,
 void EssencePoolItem::mousePressEvent(QGraphicsSceneMouseEvent *event)
 {
     const QChar code = codeAt(event->pos());
-    CounterState *state = stateFor(code);
-    if (!state || !player->getPlayerInfo()->getLocalOrJudge()) {
+    CounterState *available = stateFor(code);
+    CounterState *well = stateFor(code, EssenceCounter::PoolKind::Well);
+    CounterState *temporary = stateFor(code, EssenceCounter::PoolKind::Temporary);
+    if (!available || !well || !temporary || !player->getPlayerInfo()->getLocalOrJudge()) {
         event->ignore();
         return;
     }
     PlayerActions *actions = player->getPlayerActions();
-    if (event->button() == Qt::LeftButton && (event->modifiers() & Qt::ShiftModifier)) {
+    const bool shift = event->modifiers() & Qt::ShiftModifier;
+    const bool control = event->modifiers() & Qt::ControlModifier;
+    if (event->button() == Qt::LeftButton && shift) {
         const QString label = code == QChar('N') ? tr("Colorless (N)") :
-                              code == QChar('J') ? tr("Jasper (J)") : tr("Essence %1").arg(code);
+                              code == QChar('J') ? tr("Jasper (J)") :
+                              code == QChar('G') ? tr("Bloodstone (G)") :
+                              code == QChar('Q') ? tr("Sunstone (Q)") : tr("Essence %1").arg(code);
+        CounterState *target = control ? temporary : well;
         bool accepted = false;
         QWidget *parent = event->widget() ? event->widget()->window() : nullptr;
         const int value = QInputDialog::getInt(parent, tr("Set Essence"),
-                                              tr("Available %1:").arg(label),
-                                              state->getValue(), 0, std::numeric_limits<int>::max(), 1, &accepted);
+                                              (control ? tr("Temporary %1:") : tr("Well %1:")).arg(label),
+                                              target->getValue(), 0, std::numeric_limits<int>::max(), 1, &accepted);
         if (accepted) {
-            actions->actSetCounter(state->getId(), value);
+            actions->actSetCounter(target->getId(), value);
         }
     } else if (event->button() == Qt::LeftButton) {
-        actions->actIncrementCounter(state->getId(), 1);
+        actions->actIncrementCounter((control ? temporary : well)->getId(), 1);
     } else if (event->button() == Qt::RightButton) {
-        if (state->getValue() > 0) {
-            actions->actIncrementCounter(state->getId(), -1);
+        if (available->getValue() > 0) {
+            actions->actIncrementCounter(available->getId(), -1);
         }
     } else {
         event->ignore();
@@ -182,7 +210,14 @@ void EssencePoolItem::hoverMoveEvent(QGraphicsSceneHoverEvent *event)
         return;
     }
     const QString name = code == QChar('N') ? tr("Colorless Essence") :
-                         code == QChar('J') ? tr("Jasper Essence") : tr("Essence %1").arg(code);
-    setToolTip(tr("%1: %2 available\nLeft +1 | Right -1 | Shift+Left: Set")
-                   .arg(name).arg(state->getValue()));
+                         code == QChar('J') ? tr("Jasper Essence") :
+                         code == QChar('G') ? tr("Bloodstone Essence") :
+                         code == QChar('Q') ? tr("Sunstone Essence") : tr("Essence %1").arg(code);
+    const CounterState *well = stateFor(code, EssenceCounter::PoolKind::Well);
+    const CounterState *temporary = stateFor(code, EssenceCounter::PoolKind::Temporary);
+    setToolTip(tr("%1: %2 available / %3 Well, %4 temporary\n"
+                  "Left: add Well | Ctrl+Left: temporary | Right: spend | "
+                  "Shift+Left: set Well | Ctrl+Shift+Left: set temporary")
+                   .arg(name).arg(state->getValue()).arg(well ? well->getValue() : 0)
+                   .arg(temporary ? temporary->getValue() : 0));
 }

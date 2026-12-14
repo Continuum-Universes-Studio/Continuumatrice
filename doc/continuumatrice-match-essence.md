@@ -1,36 +1,37 @@
 # Match Essence pools (Continuum Universes CCG)
 
-Continuumatrice matches provide **16 independent Essence balances per player**, using the canonical sequence:
+Continuumatrice matches provide **16 independent Essence types per player**, using the canonical sequence:
 
 ```text
 M S O G E A Q C J B R L V T D N
 ```
 
-**J** is Jasper; **N** is colorless. D replaces the former P code. Old replay/snapshot counter names using `essence:P` are interpreted as D; new match state writes `essence:D`. These are not Magic mana colors, and Essence is not primarily obtained by drawing land cards.
+**G** is Bloodstone, **Q** is Sunstone, **J** is Jasper, and **N** is colorless. D replaces the former P code. Old replay/snapshot counter names using `essence:P` are interpreted as D; new match state writes `essence:D`. These are not Magic mana colors, and Essence is not primarily obtained by drawing land cards.
 
 ## Behavior
 
 The client displays a compact **4 × 4 Essence Pool** in a reserved column beside each player's battlefield. The panel shows the user's installed `icons/essence/<code>.svg` artwork and the current quantity, including zero.
 
-- **Left-click:** add one Essence of that type (gain).
-- **Right-click:** remove one Essence of that type (spend), when the balance is positive.
-- **Shift + left-click:** set an exact nonnegative balance through a number dialog.
+- **Left-click:** add one permanent Well counter; it is ready immediately.
+- **Ctrl + left-click:** add one temporary, one-use Essence (for card abilities).
+- **Right-click:** spend one available Essence, consuming temporary Essence first.
+- **Shift + left-click:** set the permanent Well total.
+- **Ctrl + Shift + left-click:** set the temporary amount.
 - Other players and spectators can **view** the balances; only the player controlling the pool (or a judge) can modify it.
 
-For example, generating three Jasper Essence from a card ability currently means clicking `J` three times or setting its balance. Likewise, paying two Jasper means decrementing its balance twice. Future automated card effects should call a validated resource transaction action rather than simulating mouse clicks.
+The tile reads **available / permanent Well + temporary**. For example, two ready Bloodstone counters and one temporary Bloodstone display `3/2+1`. When a turn is passed, both players' permanent Well counters refresh and any remaining temporary Essence expires. A Well counter's type persists; spending it only exhausts it until the next pass. Card abilities are currently entered manually. Future automated card effects should call validated resource actions rather than simulating mouse clicks.
 
-### What this change does **not** assume
-
-It does not invent Essence generation rules, a land-based resource curve, turn-based Essence resets, automatic cost deduction, overdraft/Essence debt, or activation triggers. The core match tracks available resources, but **gameplay effects are still manual**. Define those rules separately before implementing them.
+The current UI does not automatically award Well growth, parse card abilities, or deduct printed card costs. Players add counters and spend them manually. The server does enforce the Well/temporary split and the turn boundary refresh.
 
 ## Server-authoritative state
 
 The existing Cockatrice-derived counter protocol already supports all the required functionality. The fork's shared `EssenceCounter` helper (`libcockatrice_utility/libcockatrice/utility/essence_counter.h`) defines stable counter names and the canonical symbol order.
 
-The server creates sixteen counters at game setup with IDs `1..16` and names `essence:M`, `essence:S`, ..., `essence:N`. The existing life counter retains ID `0`. These names are protocol/storage identifiers; client gameplay displays the corresponding Essence symbols rather than exposing raw IDs.
+The server creates 48 counters at game setup: available balances use IDs `1..16` and names `essence:M` ... `essence:N`; permanent Well totals use IDs `17..32` and names `essence-well:M` ... `essence-well:N`; temporary balances use IDs `33..48` and names `essence-temp:M` ... `essence-temp:N`. The existing life counter retains ID `0`. The available names and IDs remain stable for existing card and replay data.
 
 Resource counters:
-- Start at `0`, independently for every player.
+- Start at `0`, independently for every player. A new permanent counter increases the Well and available amount immediately; temporary Essence increases available but not Well.
+- Spending consumes temporary first. On each turn pass, remaining temporary Essence disappears and available becomes the Well total for both players.
 - Cannot go below `0` (validated by the server for increment **and** set commands).
 - Cannot be deleted or created a second time via the generic counter commands.
 - Are serialized to client snapshots, replay events, and reconnect state by the existing counter protocol.
@@ -80,4 +81,4 @@ ctest --test-dir build -R EssenceTypesTest --output-on-failure
 - [ ] A remote game running Continuum-Servatrice matches the local game behavior.
 - [ ] The Essence panel does not overlap the three battlefield bands or Limbo/Refuge/Oblivion piles at normal zoom.
 
-**Current status:** Source implementation committed. This server/client change has **not** been compiled or tested in a live match yet. The new browser and match UI need user-side smoke testing.
+**Current status:** The Well/temporary implementation is in the working tree. A Qt build and live multiplayer/reconnect/replay check are still required.

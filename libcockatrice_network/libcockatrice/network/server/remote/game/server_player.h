@@ -20,6 +20,7 @@ class Server_Player : public Server_AbstractPlayer
 private:
     QMap<int, Server_Counter *> counters;
     QList<int> lastDrawList;
+    void changeEssenceCounter(Server_Counter *counter, int value, bool absolute, GameEventStorage &ges);
 
 public:
     Server_Player(Server_Game *_game,
@@ -34,6 +35,7 @@ public:
     }
     int newCounterId() const;
     void addCounter(Server_Counter *counter);
+    void refreshEssence(GameEventStorage &ges);
 
     void setupZones() override;
     void clearZones() override;

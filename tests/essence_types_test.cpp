@@ -5,6 +5,7 @@
 
 #include <QHash>
 #include <QString>
+#include <limits>
 
 TEST(EssenceTypesTest, HasExactlySixteenCanonicalSymbols)
 {
@@ -40,6 +41,85 @@ TEST(EssenceTypesTest, NetworkCounterNamesHaveStableRoundTrip)
     EXPECT_EQ(EssenceCounter::clampBalance(-900), 0);
     EXPECT_EQ(EssenceCounter::clampBalance(0), 0);
     EXPECT_EQ(EssenceCounter::clampBalance(19), 19);
+}
+
+TEST(EssenceTypesTest, PersistentAndTemporaryBalancesHaveDistinctNetworkNames)
+{
+    for (QChar code : EssenceCounter::symbols()) {
+        EXPECT_EQ(EssenceCounter::poolCode(EssenceCounter::name(code)), code);
+        EXPECT_EQ(EssenceCounter::poolCode(EssenceCounter::wellName(code)), code);
+        EXPECT_EQ(EssenceCounter::poolCode(EssenceCounter::temporaryName(code)), code);
+        EXPECT_EQ(EssenceCounter::poolKind(EssenceCounter::wellName(code)), EssenceCounter::PoolKind::Well);
+        EXPECT_EQ(EssenceCounter::poolKind(EssenceCounter::temporaryName(code)), EssenceCounter::PoolKind::Temporary);
+        EXPECT_TRUE(EssenceCounter::isEssenceCounter(EssenceCounter::wellName(code)));
+        EXPECT_TRUE(EssenceCounter::isEssenceCounter(EssenceCounter::temporaryName(code)));
+    }
+    EXPECT_EQ(EssenceCounter::poolKind(QStringLiteral("essence-well:GG")), EssenceCounter::PoolKind::None);
+    EXPECT_EQ(EssenceCounter::poolKind(QStringLiteral("life")), EssenceCounter::PoolKind::None);
+}
+
+TEST(EssenceTypesTest, WellCountersAreReadyImmediatelyAndRefreshAtPass)
+{
+    EssenceCounter::Pool bloodstone;
+    bloodstone.grantPermanent(2);
+    EXPECT_EQ(bloodstone.well, 2);
+    EXPECT_EQ(bloodstone.available, 2);
+    bloodstone.spend(1);
+    EXPECT_EQ(bloodstone.available, 1);
+    bloodstone.grantPermanent(1);
+    EXPECT_EQ(bloodstone.available, 2);
+    EXPECT_EQ(bloodstone.well, 3);
+    bloodstone.refresh();
+    EXPECT_EQ(bloodstone.available, 3);
+    EXPECT_EQ(bloodstone.well, 3);
+}
+
+TEST(EssenceTypesTest, TemporaryEssenceIsSpentFirstAndExpiresAtPass)
+{
+    EssenceCounter::Pool sunstone;
+    sunstone.grantPermanent(2);
+    sunstone.grantTemporary(3);
+    EXPECT_EQ(sunstone.available, 5);
+    sunstone.spend(4);
+    EXPECT_EQ(sunstone.temporary, 0);
+    EXPECT_EQ(sunstone.available, 1);
+    sunstone.grantTemporary(2);
+    sunstone.refresh();
+    EXPECT_EQ(sunstone.temporary, 0);
+    EXPECT_EQ(sunstone.available, 2);
+}
+
+TEST(EssenceTypesTest, SettingWellAndTemporaryCannotMakeNegativeBalances)
+{
+    EssenceCounter::Pool pool;
+    pool.grantPermanent(3);
+    pool.spend(2);
+    pool.setWell(1);
+    EXPECT_EQ(pool.well, 1);
+    EXPECT_EQ(pool.available, 0);
+    pool.setTemporary(4);
+    pool.setAvailable(2);
+    EXPECT_EQ(pool.temporary, 2);
+    EXPECT_EQ(pool.available, 2);
+    pool.setTemporary(-10);
+    pool.setWell(-10);
+    EXPECT_EQ(pool.well, 0);
+    EXPECT_EQ(pool.available, 0);
+}
+
+TEST(EssenceTypesTest, ResourceAmountsSaturateWithoutOverflow)
+{
+    EssenceCounter::Pool pool;
+    pool.grantPermanent(std::numeric_limits<int>::max());
+    pool.grantPermanent(1);
+    pool.grantTemporary(1);
+    EXPECT_EQ(pool.well, std::numeric_limits<int>::max());
+    EXPECT_EQ(pool.available, std::numeric_limits<int>::max());
+    EXPECT_EQ(pool.temporary, 0);
+    pool.spend(std::numeric_limits<int>::max());
+    EXPECT_EQ(pool.available, 0);
+    pool.refresh();
+    EXPECT_EQ(pool.available, std::numeric_limits<int>::max());
 }
 
 TEST(EssenceTypesTest, ParsesAllBracedAndUnbracedTypes)

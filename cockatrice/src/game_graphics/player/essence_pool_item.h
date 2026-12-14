@@ -4,6 +4,7 @@
 #include <QGraphicsObject>
 #include <QHash>
 #include <QPointer>
+#include <libcockatrice/utility/essence_counter.h>
 
 class CounterState;
 class PlayerLogic;
@@ -18,7 +19,8 @@ class QWidget;
  * battlefield. All values are read from the existing server-owned CounterState
  * objects; this graphics item does NOT own mutable match resource balances.
  *
- * Left click +1, right click -1, Shift+left to set an exact nonnegative amount.
+ * Left click adds a persistent Well counter, Ctrl+left adds temporary Essence,
+ * right click spends temporary first, Shift+left sets the Well capacity.
  * Only the owning player or a game judge can modify the pool.
  */
 class EssencePoolItem final : public QGraphicsObject
@@ -46,12 +48,14 @@ private:
     static constexpr int HeaderHeight = 29;
 
     [[nodiscard]] QChar codeAt(const QPointF &position) const;
-    [[nodiscard]] CounterState *stateFor(QChar code) const;
+    [[nodiscard]] CounterState *stateFor(QChar code, EssenceCounter::PoolKind kind = EssenceCounter::PoolKind::Available) const;
     void attachCounter(CounterState *state);
     void detachCounter(int id);
 
     PlayerLogic *player;
     QHash<QChar, QPointer<CounterState>> counters;
+    QHash<QChar, QPointer<CounterState>> wellCounters;
+    QHash<QChar, QPointer<CounterState>> temporaryCounters;
 };
 
 #endif // CONTINUUMATRICE_ESSENCE_POOL_ITEM_H

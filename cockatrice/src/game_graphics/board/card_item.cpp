@@ -3,6 +3,7 @@
 #include "../../client/settings/cache_settings.h"
 #include "../card_dimensions.h"
 #include "../game_scene.h"
+#include "../../interface/element_symbol_image.h"
 #include "arrow_item.h"
 #include "card_drag_item.h"
 #include "libcockatrice/card/printing/exact_card.h"
@@ -62,7 +63,7 @@ const QPixmap &elementSymbolPixmap(const QString &resourcePath)
     if (it != cache.constEnd()) {
         return it.value();
     }
-    return cache.insert(resourcePath, QPixmap(resourcePath)).value();
+    return cache.insert(resourcePath, QPixmap::fromImage(ContinuumElementSymbolImage::load(resourcePath))).value();
 }
 } // namespace
 
